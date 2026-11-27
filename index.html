@@ -41,14 +41,6 @@
       transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
     }
 
-    #mapperoo [data-contig-us-group="AK"]:hover {
-      fill: url(#greendots);
-    }
-
-    #mappertwo [data-contig-us-group]:hover {
-      fill: url(#sketch-scribble);
-      /* fill: url(#scribble); */
-    }
 
 
   </style>
@@ -60,26 +52,6 @@
 
 <body>
 
-  <svg id="what_in_hell" viewBox="0 0 300 300" width="500px" height="200px"
-   style="overflow:visible"
-  >
-    <defs>
-    <path id="scribble" d="M0 0H300 V300 H0Z"
-      data-fill="pat(wave,darkred,white,5,45)"
-      fill="sketch(
-          fill: burlywood,
-          background: green,
-          stroke: none,
-          hachureAngle: -60,
-          hachureGap: 20,
-          fillWeight: 8,
-          roughness: 3.2
-        )"
-    /></defs>
-    <rect width="300" height="300"
-      fill="pat(plaid, orange, 20,45)"
-    />
-  </svg>
   <div id="page">
     <contig-us id="mapperoo"
       x-no-captions 
@@ -90,105 +62,27 @@
       <pattern id="plaid" fill="pat(plaid, 8, #111, orange)" />
       <pattern id="greendots" fill="img(building0.png, 0.4)" />
     </contig-us>
-    <contig-us id="mappertwo" no-captions style="fill:burlywood;display:linline-block;width:300px;"></contig-us>
-    <div id="mp2_title" style="
-      display:inline-block;
-      width: 200px;
-      height: 100px;
-      font-size: 12px;
-      vertical-align: middle;
-    "></div>
   </div>
   <script type="module">
     const mapp = document.getElementById('mapperoo');
 
-    const dataSet00 = {};
-    const dataSet01 = {};
-    const dataSet02 = {};
     const patternSet = {};
-    const hooberSet = {};
     const populationSet = {};
 
     mapp.forEachState(state => {
-      dataSet00[state.id] = state.name;//.replace(/ /g, '<br>');
       const val = 20 + Math.round(Math.random() * 50);
-      dataSet01[state.id] = `hsl(35,90%,${val}%)`
-      dataSet02[state.id] = val;
       const patties = ['love','hatch','chex','cross','dots', 'scales'];
       patternSet[state.id] = `pat(${patties[~~(Math.random()*patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
-      hooberSet[state.id] = 'hoober';
       const pop = (Math.random() * 50).toFixed(1);
       populationSet[state.id] = pop + 'mil';
     });
 
     mapp.set('population', populationSet);
 
-    mapp.TX.group.addEventListener('contig-us-click', e => {
-      mapp.set('fill', patternSet);
-    });
-
-    mapp.CO.group.addEventListener('contig-us-click', e => {
-      mapp.set('population', null);
-    });
-
-    mapp.AR.group.addEventListener('contig-us-click', () => {
-      mapp.showStates('AK TX AZ NC MA');
-      mapp.addEventListener('dblclick', () => {
-        mapp.showStates()
-      },{once: true});
-    });
-
-    mapp.AZ.group.addEventListener('contig-us-click', e => {
-      mapp.set('fill', dataSet01);
-      mapp.set('name', dataSet02);
-    });
-
-    mapp.FL.group.addEventListener('click', e => {
-      mapp.forEachState(s => {
-        s.group.setAttribute('fill', `
-          hsl(0, 80%, ${20 + Math.round(Math.random() * 30)}%)
-        `);
-      });
-    });
-
-    mapp.OH.group.addEventListener('contig-us-click', () => {
-      mapp.set('fill', (_state) => {
-        const val = 20 + Math.round(Math.random() * 50);
-        return `hsl(270,80%,${val}%)`;
-      });
-    });
-
-    mapp.NC.group.addEventListener('contig-us-click', e => {
-      log('map-click on', e.detail);
-    });
-
     setTimeout(e=>{
       mapp.set('ID', {US: null});
     }, 6000);
-
-    mapp.IN.group.addEventListener('contig-us-leave', e => {
-      log('adios indiana');
-    });
-
-    mapp.AZ.group.addEventListener('contig-us-enter', e => {
-      log('now entering AZ' + Date.now());
-    });
-    mapp.AZ.group.addEventListener('contig-us-leave', e => {
-      log('leaving AZ');
-    });
-
   </script>
-  <script type="module">
-    const mp0 = document.getElementById("mapperoo");
-    const mp2 = document.getElementById("mappertwo");
-    mp2.addEventListener('contig-us-enter', e => {
-      const state = e.detail;
-      mp2_title.innerHTML = (state.name) +
-      ("<br><b>" + mp0[state.id].getCaption("population")+"</b>");
-    });
-
-  </script>
-
 </body>
 
 </html>

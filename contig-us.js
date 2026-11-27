@@ -1,4 +1,4 @@
-const log = console.log;
+const log = console.log; // !!! DEBUGG !!! //
 
 const stateString = `
   US,The United States,360,190,40 15 385 15 385 10 391 10 391 15 457 33 423 56.5 448 56.5 476 37 476 48 490.5 56.6 521.5 56.6 525.5 68 514 68 514 74 511 68 485 68 476 95 488 080 478 110 478 143 490 143 493 138 493 96 509 74 527.75 74 535.5 95 524.25 110.5 528 114 537.5 101 546 124 532 143 546 150 590 119.6 590 102 604 107 622 107 622 88 646 71 661 71 703 71 714 27 733 27 733 61 743 71 707 107 714 114 708 120 723 135 729 129 724 124 720 128 724 124 729 129 723 135 713 145 708 140 708 154 667 154 661 160 681 160 680 161 660 161 661 160 656.5 155.5 650.5 161.5 656.5 167.5 656.5 187.5 642.5 187.5 634 179 634 190 640 196 631 207 620 198 620 183 618 186 618 197 609 197 609 197 622 207.5 614 218 624 226 624 226 617 235 630 235 623 244 616 244 616 250 602 269 590 269 555 315 575 370 575 394 560 394 540 354 540 334 523 324 506 330 506 320 453 320 447 317 444 323 455 323 455 330 467 336 465 340 455 335 433 335 433 330 402 330 402 330 357 356 357 382 325 364.5 304 330 296 330 296 348.3 263 330 244.5 299 222 299 222 305 183 305 141 288 103 288 103 282 77 259 66 259 66 248 34 218.5 34 204 23 193 23 140 29 70 29 70 17 29 42 29 38 50 41.5 50 46 28|
@@ -54,6 +54,7 @@ const stateString = `
   AK,Alaska,86,334,70 290 l 40 20 l -1 57 l 9 9 l 2 -2 l 10 10 l -4 4 l -20 -20 l -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 l 20 -20 l 12 0 l -4 -4 l -20 0 l -8 -8 l 10 -10 l 16 8 l 4 -4 l -16 -8|
   HI,Hawai'i,210,360,230 350 l 8 8 l -8 8 l -2 -2 l 2 -2 l -4 -4 l 4 -4 z m -12 -4 h 4 v 4 h -4 z m -12 -4 h 3 v 3 h -3 z m -14 -5 h 3 v 3 h -3    
 `
+// const stateString = list of svg path data
   .split("|")
   .map((line) => line.trim())
   .filter(Boolean)
@@ -160,21 +161,20 @@ class ContigUS extends HTMLElement {
 
     if (!state) return;
 
-    if (e.type === "pointerenter") {
+    if (e.type === "click") {
+      dispatch(group, "click", state);
+    } else if (e.type === "pointerenter") {
       if (this.#zTop !== group) {
         this.#zTop = group;
-
         if (group.parentNode === this.#holder) {
           this.#isAppending = true;
           this.#holder.appendChild(group);
           queueMicrotask(() => (this.#isAppending = false));
         }
-
         dispatch(group, "enter", state);
       }
     } else if (e.type === "pointerleave") {
       if (this.#isAppending) return;
-
       if (this.#zTop === group) {
         this.#zTop = null;
         dispatch(group, "leave", state);
