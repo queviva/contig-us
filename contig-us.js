@@ -54,7 +54,6 @@ const stateString = `
   AK,Alaska,86,334,70 290 l 40 20 l -1 57 l 9 9 l 2 -2 l 10 10 l -4 4 l -20 -20 l -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 l 20 -20 l 12 0 l -4 -4 l -20 0 l -8 -8 l 10 -10 l 16 8 l 4 -4 l -16 -8|
   HI,Hawai'i,210,360,230 350 l 8 8 l -8 8 l -2 -2 l 2 -2 l -4 -4 l 4 -4 z m -12 -4 h 4 v 4 h -4 z m -12 -4 h 3 v 3 h -3 z m -14 -5 h 3 v 3 h -3    
 `
-// const stateString = list of svg path data
   .split("|")
   .map((line) => line.trim())
   .filter(Boolean)
