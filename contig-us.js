@@ -24,7 +24,7 @@ const stateString = `
   MO,Missouri,415,197,381.4 163 428 162 432 166 432 177 462 217 452 237 442 237 447 227 391 227 391 186|
   IA,Iowa,405,137,367 114 432 114 432 120 448 140 432 166 428 162 381.4 163 367 128|
   MN,Minnesota,392,60,362 15 385 15 385 10 391 10 391 15 457 33 415 62 415 92 432 108 432 114 367 114 367 83 363 80 369 71|
-  WI,Wisconsin,446,92,415 62 423 56.5 448 56.5 476 75 476 95 488 80 478 110 478 130 440 130 432 120 432 114 432 108 415 92|
+  WI,Wisconsin,448,92,415 62 423 56.5 448 56.5 476 75 476 95 488 80 478 110 478 130 440 130 432 120 432 114 432 108 415 92|
   MI,Michigan,514,120,448 56.5 476 37 476 48 490.5 56.6 521.5 56.6 525.5 68 514 68 514 74 527.75 74 535.5 95 524.25 110.5 528 114 537.5 101 546 124 532 143 490 143 493 138 493 96 509 74 514 74 511 68 485 68 476 95 476 75|
   OH,Ohio,540,170,515 143 532 143 546 150 568 135 568 162 564 178 542 198 515 190|
   IN,Indiana,498,170,478 143 515 143 515 190 478 208|
@@ -44,14 +44,14 @@ const stateString = `
   DE,Delaware,650,198,626 178 A 4 4 0 0 1 634 178 L 634 190 640 196 626 196|
   PA,Pennsylvania,605,157,568 135 580 126.6 580 133 634 133 645.5 144.5 634 156 645.5 167.5 634 179 A 4 4 0 0 0 626 178 L 568 178|
   NJ,New Jersey,647,180,634 156 645.5 144.5 656.5 155.5 650.5 161.5 656.5 167.5 656.5 187.5 642.5 187.5 634 179 645.5 167.5|
-  NY,New York,620,120,580 126.6 590 119.6 590 102 604 107 622 107 622 88 646 71 661 71 661 160 681 160 680 161 660 161 661 160 634 133 580 133|
+  NY,New York,628,118,580 126.6 590 119.6 590 102 604 107 622 107 622 88 646 71 661 71 661 160 681 160 680 161 660 161 661 160 634 133 580 133|
   CT,Connecticut,673,145,661 134 686 134 686 154 667 154 661 160 z|
   RI,Rhode Island,696,145,686 134 703 134 708 139 708 154 686 154|
   MA,Massachussets,685,123,661 111 703 111 707 107 714 114 708 120 723 135 729 129 724 124 720 128 724 124 729 129 723 135 713 145 702 134 661 134|
   VT,Vermont,672,82,661 71 687 71 677 111 661 111|
   NH,New Hampshire,692,104,687 71 703 71 703 111 677 111|
   ME,Maine,716,75,703 71 714 27 733 27 733 61 743 71 703 111|
-  AK,Alaska,86,334,70 290 l 40 20 l -1 57 l 9 9 l 2 -2 l 10 10 l -4 4 l -20 -20 l -44 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 32 -16 l -18 -18 l 20 -20 l 12 0 l -4 -4 l -20 0 l -8 -8 l 10 -10 l 16 8 l 4 -4 l -16 -8|
+  AK,Alaska,86,334,70 290 l 40 20 l -1 57 l 9 9 l 2 -2 l 10 10 l -4 4 l -20 -20 l -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 l 20 -20 l 12 0 l -4 -4 l -20 0 l -8 -8 l 10 -10 l 16 8 l 4 -4 l -16 -8|
   HI,Hawai'i,210,360,230 350 l 8 8 l -8 8 l -2 -2 l 2 -2 l -4 -4 l 4 -4 z m -12 -4 h 4 v 4 h -4 z m -12 -4 h 3 v 3 h -3 z m -14 -5 h 3 v 3 h -3    
 `
   .split("|")
@@ -59,23 +59,23 @@ const stateString = `
   .filter(Boolean)
   .map((line) => line.split(","));
 
-const ratMap =
+const tagName =
   [...document.scripts]
     .find((s) => s.type === "module" && s.src === import.meta.url)
-    ?.getAttribute("tag") || "rat-map";
+    ?.getAttribute("tag") || "contig-us";
 
 const makeTag = (vals) => {
   let [tag, atts] = Object.entries(vals)[0];
   tag = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key, val] of Object.entries(atts)) {
-    /^--/.test(key) ? tag.style.setProperty(key, val) : tag.setAttribute(key, val);
+    key.startsWith("--") ? tag.style.setProperty(key, val) : tag.setAttribute(key, val);
   }
   return tag;
 };
 
 const dispatch = (obj, event, state) => {
   obj.dispatchEvent(
-    new CustomEvent(`${ratMap}-${event}`, { detail: state, bubbles: true, composed: true }),
+    new CustomEvent(`${tagName}-${event}`, { detail: state, bubbles: true, composed: true }),
   );
 };
 
@@ -90,14 +90,14 @@ class State {
 
     this.group = makeTag({
       g: {
-        [`data-${ratMap}-group`]: id,
+        [`data-${tagName}-group`]: id,
         style: `transform-origin: ${x}px ${y}px;`,
       },
     });
 
     this.shape = makeTag({
       path: {
-        [`data-${ratMap}-shape`]: id,
+        [`data-${tagName}-shape`]: id,
         d: `M${d}Z`,
         style: `transform-origin: ${x}px ${y}px;`,
       },
@@ -119,7 +119,7 @@ class State {
     });
 
     this.caption = document.createElement("div");
-    this.caption.setAttribute(`data-${ratMap}-caption`, id);
+    this.caption.setAttribute(`data-${tagName}-caption`, id);
     this.caption.style.cssText = `
       display: flex;
       flex-direction: column;
@@ -139,7 +139,7 @@ class State {
   }
 }
 
-class RatMap extends HTMLElement {
+class ContigUS extends HTMLElement {
   static get observedAttributes() {
     return ["show-states"];
   }
@@ -149,22 +149,36 @@ class RatMap extends HTMLElement {
   #allStates = new Map();
   #stateList;
 
-  #interactionListener = (e) => {
-    const attr = `data-${ratMap}-group`;
+  // svg z-index hakc
+  #zTop;
+  #isAppending = false;
+
+  #eventHandler = (e) => {
+    const attr = `data-${tagName}-group`;
     const group = e.target.closest(`[${attr}]`);
     const state = group && this.#allStates.get(group.getAttribute(attr));
 
     if (!state) return;
 
-    if (e.type === "click") {
-      dispatch(group, "click", state);
-    } else if (e.type === "pointerenter") {
-      if (group.parentNode === this.#holder && this.#holder.lastElementChild !== group) {
-        this.#holder.appendChild(group);
+    if (e.type === "pointerenter") {
+      if (this.#zTop !== group) {
+        this.#zTop = group;
+
+        if (group.parentNode === this.#holder) {
+          this.#isAppending = true;
+          this.#holder.appendChild(group);
+          queueMicrotask(() => (this.#isAppending = false));
+        }
+
+        dispatch(group, "enter", state);
       }
-      dispatch(group, "enter", state);
     } else if (e.type === "pointerleave") {
-      dispatch(group, "leave", state);
+      if (this.#isAppending) return;
+
+      if (this.#zTop === group) {
+        this.#zTop = null;
+        dispatch(group, "leave", state);
+      }
     }
   };
 
@@ -191,7 +205,7 @@ class RatMap extends HTMLElement {
 
     this.#holder = makeTag({
       g: {
-        [`data-${ratMap}-all-states`]: this.id,
+        [`data-${tagName}-all-states`]: this.id,
       },
     });
 
@@ -221,6 +235,8 @@ class RatMap extends HTMLElement {
       this.#svg[zindex](this.US.shape);
     }
 
+    this.showStates(this.getAttribute("show-states"));
+
     if (this.hasAttribute("us-caption")) {
       const cap = this.getAttribute("us-caption") ?? "";
       this.set("ID", { US: cap });
@@ -229,17 +245,15 @@ class RatMap extends HTMLElement {
 
     this.#allStates.delete("US");
 
-    this.showStates(this.getAttribute("show-states"));
-
     if (!this.hasAttribute("no-captions")) {
       this.set("ID", (s) => s.id);
     }
 
     if (!this.hasAttribute("no-events")) {
-      this.#svg.addEventListener("click", this.#interactionListener);
+      this.#svg.addEventListener("click", this.#eventHandler);
       this.forEachState((state) => {
-        state.group.addEventListener("pointerenter", this.#interactionListener);
-        state.group.addEventListener("pointerleave", this.#interactionListener);
+        state.group.addEventListener("pointerenter", this.#eventHandler);
+        state.group.addEventListener("pointerleave", this.#eventHandler);
       });
     }
 
@@ -266,8 +280,8 @@ class RatMap extends HTMLElement {
                 if (v == null) return (el?.remove(), delete s.caps[key]);
                 if (!el) {
                   el = s.caps[key] = document.createElement("div");
-                  el.setAttribute(`data-${ratMap}-${key}`, s.id);
-                  el.style.cssText = `text-align:center;white-space:nowrap;font-size:var(--${ratMap}-${key}-size);color:var(--${ratMap}-${key}-color)`;
+                  el.setAttribute(`data-${tagName}-${key}`, s.id);
+                  el.style.cssText = `text-align:center;white-space:nowrap;font-size:var(--${tagName}-${key}-size);color:var(--${tagName}-${key}-color)`;
                   s.caption.append(el);
                 }
                 el.textContent = v;
@@ -311,7 +325,7 @@ class RatMap extends HTMLElement {
         : this.setAttribute("show-states", Array.isArray(ids) ? ids.join(" ") : ids);
     }
 
-    this.#holder.replaceChildren(...this.#stateList.map((x) => x.group));
+    this.#holder.replaceChildren(...this.#stateList.map((s) => s.group));
 
     const dc = this.#allStates.get("DC");
     dc.group.remove();
@@ -322,4 +336,4 @@ class RatMap extends HTMLElement {
   }
 }
 
-customElements.define(ratMap, RatMap);
+customElements.define(tagName, ContigUS);
