@@ -17,14 +17,15 @@
       stroke-width: 1px;
       --contig-us-population-size: 0.5em;
       --contig-us-population-color: white;
+    }
 
-      [data-contig-us-caption="US"] {
-        color: darkred;
-        font-size: 30px;
-        font-weight: bold;
-        /* --contig-us-ID-color: darkred; */
-        /* --contig-us-ID-size: 30px; */
-      }
+    [data-contig-us-caption="US"] {
+      color: darkred;
+      font-size: 30px;
+      font-weight: bold;
+      /* --contig-us-ID-color: darkred; */
+      /* --contig-us-ID-size: 30px; */
+    }
     }
 
     [data-contig-us-group] {
@@ -49,8 +50,6 @@
       fill: url(#sketch-scribble);
       /* fill: url(#scribble); */
     }
-
-
   </style>
   <script>const log = console.log;</script>
   <script src="rough.js"></script>
@@ -60,13 +59,9 @@
 
 <body>
 
-  <svg id="what_in_hell" viewBox="0 0 300 300" width="500px" height="200px"
-   style="overflow:visible"
-  >
+  <svg id="what_in_hell" viewBox="0 0 300 300" width="500px" height="200px" style="overflow:visible">
     <defs>
-    <path id="scribble" d="M0 0H300 V300 H0Z"
-      data-fill="pat(wave,darkred,white,5,45)"
-      fill="sketch(
+      <path id="scribble" d="M0 0H300 V300 H0Z" data-fill="pat(wave,darkred,white,5,45)" fill="sketch(
           fill: burlywood,
           background: green,
           stroke: none,
@@ -74,18 +69,12 @@
           hachureGap: 20,
           fillWeight: 8,
           roughness: 3.2
-        )"
-    /></defs>
-    <rect width="300" height="300"
-      fill="pat(plaid, orange, 20,45)"
-    />
+        )" />
+    </defs>
+    <rect width="300" height="300" fill="pat(plaid, orange, 20,45)" />
   </svg>
   <div id="page">
-    <contig-us id="mapperoo"
-      x-no-captions 
-      x-no-events 
-      us-caption="MY UNITED STATES"
-      us-border="4px #322"
+    <contig-us id="mapperoo" x-no-captions x-no-events us-caption="MY UNITED STATES" us-border="4px #322"
       x-show-states="AR KS AK HI CA NY FL IL TX MT AZ">
       <pattern id="plaid" fill="pat(plaid, 8, #111, orange)" />
       <pattern id="greendots" fill="img(building0.png, 0.4)" />
@@ -114,8 +103,8 @@
       const val = 20 + Math.round(Math.random() * 50);
       dataSet01[state.id] = `hsl(35,90%,${val}%)`
       dataSet02[state.id] = val;
-      const patties = ['love','hatch','chex','cross','dots', 'scales'];
-      patternSet[state.id] = `pat(${patties[~~(Math.random()*patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
+      const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
+      patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
       hooberSet[state.id] = 'hoober';
       const pop = (Math.random() * 50).toFixed(1);
       populationSet[state.id] = pop + 'mil';
@@ -135,7 +124,7 @@
       mapp.showStates('AK TX AZ NC MA');
       mapp.addEventListener('dblclick', () => {
         mapp.showStates()
-      },{once: true});
+      }, { once: true });
     });
 
     mapp.AZ.group.addEventListener('contig-us-click', e => {
@@ -162,8 +151,8 @@
       log('map-click on', e.detail);
     });
 
-    setTimeout(e=>{
-      mapp.set('ID', {US: null});
+    setTimeout(e => {
+      mapp.set('ID', { US: null });
     }, 6000);
 
     mapp.IN.group.addEventListener('contig-us-leave', e => {
@@ -184,7 +173,7 @@
     mp2.addEventListener('contig-us-enter', e => {
       const state = e.detail;
       mp2_title.innerHTML = (state.name) +
-      ("<br><b>" + mp0[state.id].getCaption("population")+"</b>");
+        ("<br><b>" + mp0[state.id].getCaption("population") + "</b>");
     });
 
   </script>

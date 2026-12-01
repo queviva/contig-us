@@ -6,43 +6,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contig US</title>
   <style>
-    contig-us {
+    @scope (contig-us:nth-of-type(1)) {
       --trans-dur: 400ms;
       display: inline-block;
       width: 100%;
       font-size: 10px;
       color: black;
-      fill: grey;
-      stroke: white;
-      stroke-width: 1px;
-      --contig-us-population-size: 0.5em;
+      fill: none;
+      stroke: black;
+      stroke-width: 0.1px;
       --contig-us-population-color: white;
+      --contig-us-population-size: 0.5em;
 
       [data-contig-us-caption="US"] {
-        color: darkred;
-        font-size: 30px;
-        font-weight: bold;
-        /* --contig-us-ID-color: darkred; */
-        /* --contig-us-ID-size: 30px; */
+        --contig-us-ID-size: 30px;
+        --contig-us-ID-color: orange;
+        font-style: italic;
+      }
+
+      .inviz {
+        opacity: 0.0;
+      }
+
+      [data-contig-us-group] {
+        color: inherit;
+        transform: scale(1);
+        transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
+
+        &:hover {
+          color: white;
+          fill: orange;
+          stroke: darkorange;
+          transform: scale(1.0);
+          transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
+
+          &[data-contig-us-group="AZ"] {
+            fill: #808;
+            stroke: #303;
+          }
+
+          &[data-contig-us-group="CO"] {
+            fill: #060;
+            stroke: #030;
+          }
+
+          &[data-contig-us-group="NM"] {
+            fill: #a00;
+            stroke: #600;
+          }
+
+          &[data-contig-us-group="DE"],
+          &[data-contig-us-group="MD"],
+          &[data-contig-us-group="DC"] {
+            color: green;
+          }
+        }
       }
     }
-
-    [data-contig-us-group] {
-      color: inherit;
-      transform: scale(1);
-      transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
-    }
-
-    [data-contig-us-group]:hover {
-      color: white;
-      fill: url(#plaid);
-      stroke: white;
-      transform: scale(1.1);
-      transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
-    }
-
-
-
   </style>
   <script>const log = console.log;</script>
   <script src="rough.js"></script>
@@ -51,16 +71,15 @@
 </head>
 
 <body>
-
   <div id="page">
-    <contig-us id="mapperoo"
-      x-no-captions 
-      x-no-events 
-      us-caption="MY UNITED STATES"
-      us-border="4px #322"
-      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ">
+    <contig-us id="mapperoo" 
+     x-us-caption="MY UNITED STATES of WHATEVER" 
+     us-border="4px #322 none"
+     x-show-states="AR KS AK HI CA NY FL IL TX MT AZ" 
+     x-no-abbreviations
+     x-no-events>
       <pattern id="plaid" fill="pat(plaid, 8, #111, orange)" />
-      <pattern id="greendots" fill="img(building0.png, 0.4)" />
+      <pattern id="mig00" fill="img(building0.png, 0.4)" />
     </contig-us>
   </div>
   <script type="module">
@@ -68,20 +87,23 @@
 
     const patternSet = {};
     const populationSet = {};
+    const chloroxSet = {};
 
     mapp.forEachState(state => {
-      const val = 20 + Math.round(Math.random() * 50);
-      const patties = ['love','hatch','chex','cross','dots', 'scales'];
-      patternSet[state.id] = `pat(${patties[~~(Math.random()*patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
+      const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
+      patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
       const pop = (Math.random() * 50).toFixed(1);
       populationSet[state.id] = pop + 'mil';
+      const val = 20 + Math.round(Math.random() * 50);
+      chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
     });
 
     mapp.set('population', populationSet);
+    // mapp.set('fill', chloroxSet);
 
-    setTimeout(e=>{
-      mapp.set('ID', {US: null});
-    }, 6000);
+    setTimeout(e => {
+      mapp.set('ID', { US: null });
+    }, 5000);
   </script>
 </body>
 

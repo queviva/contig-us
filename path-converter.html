@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SVG State Path Converter & Live Verifier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for code areas */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .state-path {
+      transition: fill 0.15s ease, stroke 0.15s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .state-path:hover {
+      fill: #38bdf8;
+      stroke: #f8fafc;
+      stroke-width: 1.5px;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.5));
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">SVG Path Coordinate Converter</h1>
+          <p class="text-xs text-slate-400">Deterministic Relative-to-Absolute SVG Path Engine &amp; Live Map Verifier</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="stateCountText">51 States Parsed</span>
+        </span>
+        <button id="resetBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Reset Default US Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Error / Toast Notification Banner -->
+    <div id="notificationBox" class="hidden rounded-xl p-3.5 text-sm border flex items-center justify-between transition-all">
+      <div class="flex items-center gap-2.5">
+        <span id="notificationIcon"></span>
+        <span id="notificationMsg" class="font-medium"></span>
+      </div>
+      <button onclick="hideNotification()" class="text-xs opacity-70 hover:opacity-100 px-2 py-1">Dismiss</button>
+    </div>
+
+    <!-- Live Interactive SVG Preview Card -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/90">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-500/30">LIVE VERIFICATION</span>
+          <h2 class="text-sm font-semibold text-slate-200">Rendered Absolute SVG Map &amp; Center-of-Mass Check</h2>
+        </div>
+
+        <!-- Preview Layer Controls -->
+        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleCentroids" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-sky-500/40" />
+            <span>Show Center Dots</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleLabels" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-sky-500/40" />
+            <span>Show State IDs</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="toggleGrid" checked class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-sky-500/40" />
+            <span>Coordinate Grid</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- SVG Canvas -->
+        <div class="lg:col-span-8 bg-slate-950/80 relative flex items-center justify-center p-4 min-h-[340px] sm:min-h-[420px] border-b lg:border-b-0 lg:border-r border-slate-800">
+          <svg id="mapPreview" viewBox="0 0 780 455" class="w-full h-auto max-h-[450px] rounded-xl select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e293b" stroke-width="0.6"/>
+              </pattern>
+              <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#smallGrid)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#334155" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect id="gridLayer" width="100%" height="100%" fill="url(#grid)" />
+            <g id="statesLayer"></g>
+            <g id="centroidsLayer"></g>
+            <g id="labelsLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Inspector Panel -->
+        <div class="lg:col-span-4 p-5 flex flex-col justify-between bg-slate-900/50 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">State Path Inspector</span>
+              <span id="inspectorBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Hover or click a state</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                  <div class="text-[11px] text-slate-400">State ID &amp; Name</div>
+                  <div id="inspName" class="text-sm font-semibold text-white mt-0.5 truncate">—</div>
+                </div>
+                <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                  <div class="text-[11px] text-slate-400">Center-of-Mass (X, Y)</div>
+                  <div id="inspCenter" class="text-sm font-mono font-medium text-sky-400 mt-0.5">—</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] text-slate-400">Original Relative Path</span>
+                  <span id="inspRelCount" class="text-[10px] font-mono text-slate-500"></span>
+                </div>
+                <div id="inspRelPath" class="text-xs font-mono text-amber-300/90 break-all max-h-20 overflow-y-auto leading-relaxed">—</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] text-slate-400">Converted Absolute Path</span>
+                  <span id="inspAbsCount" class="text-[10px] font-mono text-emerald-500"></span>
+                </div>
+                <div id="inspAbsPath" class="text-xs font-mono text-emerald-300 break-all max-h-24 overflow-y-auto leading-relaxed">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 text-xs text-slate-400 leading-relaxed">
+            <strong class="text-slate-300">Visual Check:</strong> Every state outline aligns cleanly with its neighbors and wraps around its <span class="text-rose-400 font-medium">● center-of-mass</span> coordinate without floating-point drift.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input & Output Side-by-Side Editors -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Left: Input Textarea -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
+          <div>
+            <h3 class="text-sm font-semibold text-white">1. Input (Relative <code class="text-amber-400 font-mono text-xs">stateString</code>)</h3>
+            <p class="text-xs text-slate-400">Paste raw pipe-delimited lines or the entire JS <code class="font-mono text-slate-300">const stateString = `...`</code> declaration</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clearInputBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              Clear
+            </button>
+            <button id="convertBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-500/20 transition">
+              Convert Now
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col">
+          <textarea
+            id="inputArea"
+            spellcheck="false"
+            placeholder="Paste ID,Full Name,x-coord,y-coord,relative_svg_path_directions| here..."
+            class="w-full h-80 sm:h-96 bg-slate-950 text-slate-200 font-mono text-xs leading-relaxed p-4 rounded-xl border border-slate-800 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 focus:outline-none resize-y"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Right: Output Textarea -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90">
+          <div>
+            <h3 class="text-sm font-semibold text-white">2. Output (Absolute Paths)</h3>
+            <p class="text-xs text-slate-400">Zero commas inside path data • Ready for <code class="font-mono text-slate-300">.split(",")</code></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copyBtnText">Copy Output</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formatting Options Bar -->
+        <div class="px-5 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center gap-4 text-xs text-slate-300">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none" title="Wrap output inside const stateString = `...`.split(...)">
+            <input type="checkbox" id="optWrapJs" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500/40" />
+            <span>Wrap in JS <code class="font-mono text-emerald-400">const stateString</code></span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none" title="Include explicit M and L commands (standard valid SVG d attribute)">
+            <input type="checkbox" id="optExplicitCmds" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500/40" />
+            <span>Explicit <code class="font-mono text-sky-400">M / L</code> commands</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none" title="Put each state on its own line">
+            <input type="checkbox" id="optOnePerLine" checked class="rounded bg-slate-800 border-slate-600 text-emerald-500 focus:ring-emerald-500/40" />
+            <span>One state per line</span>
+          </label>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col">
+          <textarea
+            id="outputArea"
+            readonly
+            spellcheck="false"
+            class="w-full h-80 sm:h-96 bg-slate-950 text-emerald-300 font-mono text-xs leading-relaxed p-4 rounded-xl border border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none resize-y"
+          ></textarea>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Default dataset provided by the user (without the US outer border).
+     */
+    const DEFAULT_STATE_STRING = `const stateString = \`
+  WA,Washington,70,45,40 15 73 0 0 55 -68 6 -16 -6 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
+  OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
+  CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
+  NV,Nevada,113,185,75 140 75 0 0 93 -8 0 0 18.4 -67 -61.4|
+  ID,Idaho,146,110,113 15 13 0 0 22 19 29 4 0 0 13 5 0 15.6 24 17.4 -11 0 48 -74 0 0 -42 -6 -5 13 -16 -7 -7| UT,Utah,181,186,150 140 37 0 0 16 25 0 0 64 -62 0| AZ,Arizona,180,257,150 220 62 0 0 85 -29 0 -42 -17 7 -31 -6 -5.6 0 -18.4 8 0| NM,New Mexico,249,257,212 220 74 0 0 9 0 0 0 67 -43 0 1.5 3 -22.5 0 0 6 -10 0| CO,Colorado,255,189,212 156 88 0 0 64 -88 0| WY,Wyoming,230,122,187 88 88 0 0 68 -88 0| MT,Montana,205,50,126 15 149 0 0 73 -88 0 0 4 -17.4 11 -15.6 -24 -5 0 0 -13 -4 0 -19 -29| ND,North Dakota,318,43,275 15 87 0 7 56 -94 0| SD,South Dakota,320,97,275 71 94 0 -6 9 4 3 0 45 -25 -6 -67 0| NE,Nebraska,325,147,275 122 67 0 25 6 18 44 -85 0 0 -16 -25 0|
+  KS,Kansas,342,196,300 172 85 0 6 14 0 34 -91 0|
+  OK,Oklahoma,356,245,286 220 105 0 0 50 -43 0 -23 -13 0 -28 -39 0|
+  TX,Texas,333,310,286 229 39 0 0 28 23 13 50 0 0 27 4 3 0 30 -45 26 0 26 -32 -17.5 -21 -34.5 -8 0 0 18.3 -33 -18.3 -20 -34 43 0|
+  LA,Louisiana,416,300,398 280 37 0 0 10 -10.75 20 28.75 0 0 10 -6 -3 -3 6 11 0 0 7 12 6 -2 4 -10 -5 -22 0 0 -5 -31 0 0 -30 -4 -3|
+  AR,Arkansas,416,253,391 227 56 0 -5 10 10 0 -17 34 0 9 -37 0 0 -10 -7 0|
+  MO,Missouri,415,197,381.4 163 46.6 -1 4 4 0 11 30 40 -10 20 -10 0 5 -10 -56 0 0 -41|
+  IA,Iowa,405,137,367 114 65 0 0 6 16 20 -16 26 -4 -4 -46.6 1 -14.4 -35|
+  MN,Minnesota,392,60,362 15 23 0 0 -5 6 0 0 5 66 18 -42 29 0 30 17 16 0 6 -65 0 0 -31 -4 -3 6 -9|
+  WI,Wisconsin,448,92,415 62 8 -5.5 25 0 28 18.5 0 20 12 -15 -10 30 0 20 -38 0 -8 -10 0 -6 0 -6 -17 -16|
+  MI,Michigan,514,120,448 56.5 28 -19.5 0 11 14.5 8.6 31 0 4 11.4 -11.5 0 0 6 13.75 0 7.75 21 -11.25 15.5 3.75 3.5 9.5 -13 8.5 23 -14 19 -42 0 3 -5 0 -42 16 -22 5 0 -3 -6 -26 0 -9 27 0 -20|
+  IN,Indiana,498,170,478 143 37 0 0 47 -37 18|
+  IL,Illinois,458,174,440 130 38 0 0 87 -16 0 -30 -40 0 -11 16 -26|
+  KY,Kentucky,514,211,462 217 16 0 0 -9 37 -18 27 8 7 14 -14 14 -60 0 -1 3 -18 0|
+  TN,Tennesee,497,238,456 229 18 0 1 -3 70 0 -19 24 -80.5 0|
+  MS,Mississippi,453,282,445.5 250 24.5 0 0 70 -17 0 0 -10 -28.75 0 10.75 -20 0 -19|
+  AL,Alabama,489,282,470 250 34 0 8.3 60 -32.3 0 0 10 -10 0|
+  FL,Florida,556,358,480 310 32.3 0 0.7 5 36 0 0 -5 10 0 -4 5 20 55 0 24 -15 0 -20 -40 0 -20 -17 -10 -17 6 0 -10 -26 0|
+  GA,Georgia,529,282,504 250 35 0 -4 5 32.5 43 -8.5 12 -10 0 0 5 -36 0|
+  SC,South Carolina,564,268,535 255 7 -9 17 0 3 4 14 0 14 19 -22.5 29|
+  NC,North Carolina,588,242,545 226 79 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -14 -19 -14 0 -3 -4 -17 0 -3 4 -13 0|
+  WV,West Virginia,564,196,542 198 22 -20 4 -16 0 12 13 0 0 10 19 -6 5 5 -3 3 -5 -5 -18.5 21 0 -5 -15 20 -12 0|
+  VA,Virginia,590,212,535 226 14 -14 2.5 5 12 0 15 -20 0 5 18.5 -21 5 5 3 -3 9 9 -5 5 10 10 -7 7 12 12|
+  DC,Columbia,634,218,609 179 l 9 9 l -9 9 l -9 -9|
+  MD,Maryland,653,204,581 174 50 0 0 19 18 0 -15 15 -9 -9 0 -14 -1 2 0 10 -15 0 5 -5 -14 -14 -19 6|
+  DE,Delaware,655,188,631 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0|
+  OH,Ohio,540,170,515 143 17 0 14 7 22 -20 0 32 -4 16 -22 20 -27 -8|
+  PA,Pennsylvania,609,148,568 130 17 -15.5 0 7.5 54 0 15 15 -12 12 11 12 -10 12 a 6 6 0 0 0 -12 0 v 1 h -63|
+  NJ,New Jersey,656,172,642 149 12 -12 10 10 -5 5 6 6 0 23 -14 0 -8 -8 10 -12|
+  NY,New York,636,106,585 114.6 10 -9 0 -17.6 14 5 18 0 0 -17 21 -19 18 0 0 92 20 0 -1 1 -20 0 1 -1 -27 -27 -54 0|
+  CT,Connecticut,678,130,666 120 25 0 0 20 -20 0 -5 5 z|
+  RI,Rhode Island,701,130,691 120 16 0 6 6 0 14 -22 0|
+  MA,Massachussets,691,109,666 97 42 0 4 -4 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -11 -11 -41 0|
+  VT,Vermont,676,67,666 57 26 0 -10 40 -16 0|
+  NH,New Hampshire,696,90,692 57 16 0 0 40 -26 0|
+  ME,Maine,724,58,708 57 11 -44 19 0 0 34 10 10 -40 40|
+  AK,Alaska,86,334,70 290 40 20 -1 57 9 9 2 -2 10 10 -4 4 -20 -20 -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 20 -20 12 0 -4 -4 -20 0 -8 -8 10 -10 16 8 4 -4 -16 -8|
+  HI,Hawai'i,210,360,230 350 8 8 -8 8 -2 -2 2 -2 -4 -4 4 -4 z m -12 -4 h 4 v 4 h -4 z m -12 -4 h 3 v 3 h -3 z m -14 -5 h 3 v 3 h -3
+\`
+  .split("|")
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .map((line) => line.split(","));`;
+
+    // DOM Elements
+    const inputArea = document.getElementById('inputArea');
+    const outputArea = document.getElementById('outputArea');
+    const convertBtn = document.getElementById('convertBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const clearInputBtn = document.getElementById('clearInputBtn');
+    const copyOutputBtn = document.getElementById('copyOutputBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+
+    // Options
+    const optWrapJs = document.getElementById('optWrapJs');
+    const optExplicitCmds = document.getElementById('optExplicitCmds');
+    const optOnePerLine = document.getElementById('optOnePerLine');
+
+    // Preview toggles
+    const toggleCentroids = document.getElementById('toggleCentroids');
+    const toggleLabels = document.getElementById('toggleLabels');
+    const toggleGrid = document.getElementById('toggleGrid');
+
+    // SVG Layers
+    const mapPreview = document.getElementById('mapPreview');
+    const gridLayer = document.getElementById('gridLayer');
+    const statesLayer = document.getElementById('statesLayer');
+    const centroidsLayer = document.getElementById('centroidsLayer');
+    const labelsLayer = document.getElementById('labelsLayer');
+
+    // Inspector elements
+    const inspectorBadge = document.getElementById('inspectorBadge');
+    const inspName = document.getElementById('inspName');
+    const inspCenter = document.getElementById('inspCenter');
+    const inspRelPath = document.getElementById('inspRelPath');
+    const inspAbsPath = document.getElementById('inspAbsPath');
+    const inspRelCount = document.getElementById('inspRelCount');
+    const inspAbsCount = document.getElementById('inspAbsCount');
+    const stateCountText = document.getElementById('stateCountText');
+
+    /**
+     * Clean float rounding to avoid IEEE-754 floating-point artifacts (e.g., 142.00000000000003)
+     */
+    function fmtNum(n) {
+      return Math.round(n * 1000) / 1000;
+    }
+
+    /**
+     * Extracts the raw pipe-delimited content even if the user pasted the full
+     * `const stateString = \`...\`.split(...)` JS block.
+     */
+    function extractRawData(rawInput) {
+      const trimmed = rawInput.trim();
+      const backtickMatch = trimmed.match(/`([\s\S]*?)`/);
+      if (backtickMatch && backtickMatch[1]) {
+        return backtickMatch[1];
+      }
+      return trimmed;
+    }
+
+    /**
+     * Tokenizes an SVG path string into command letters and numeric arguments.
+     * Supports both explicit SVG commands (M, m, L, l, H, h, V, v, A, a, C, c, S, s, Q, q, T, t, Z, z)
+     * and the user's shorthand where the path starts directly with `x y dx1 dy1 dx2 dy2...`
+     */
+    function tokenizePath(pathStr) {
+      const regex = /([MmLlHhVvAaCcSsQqTtZz])|([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/g;
+      const tokens = [];
+      let match;
+      while ((match = regex.exec(pathStr)) !== null) {
+        if (match[1]) {
+          tokens.push({ type: 'cmd', value: match[1] });
+        } else if (match[2]) {
+          tokens.push({ type: 'num', value: parseFloat(match[2]) });
+        }
+      }
+      return tokens;
+    }
+
+    /**
+     * Converts a single state's relative path string into an absolute path string.
+     * Also returns a valid SVG `d` string (always starting with `M`) for rendering in the map.
+     */
+    function convertRelativePathToAbsolute(rawPath, explicitCmds = true) {
+      const tokens = tokenizePath(rawPath);
+      if (tokens.length === 0) {
+        return { outputPath: '', renderPath: '' };
+      }
+
+      let idx = 0;
+      let curX = 0;
+      let curY = 0;
+      let startX = 0;
+      let startY = 0;
+      let activeCmd = null;
+      let isFirstImplicitMove = false;
+
+      // If the path begins with numbers instead of a command letter,
+      // the user's format treats the first pair as absolute `M x y` and subsequent pairs as relative `l dx dy`.
+      if (tokens[0].type === 'num') {
+        activeCmd = 'm';
+        isFirstImplicitMove = true;
+      }
+
+      const outputParts = [];
+      const renderParts = [];
+
+      const readNum = () => {
+        if (idx < tokens.length && tokens[idx].type === 'num') {
+          return tokens[idx++].value;
+        }
+        return null;
+      };
+
+      while (idx < tokens.length) {
+        if (tokens[idx].type === 'cmd') {
+          activeCmd = tokens[idx++].value;
+          isFirstImplicitMove = false;
+
+          if (activeCmd === 'Z' || activeCmd === 'z') {
+            curX = startX;
+            curY = startY;
+            outputParts.push('Z');
+            renderParts.push('Z');
+            activeCmd = null;
+            continue;
+          }
+        }
+
+        if (!activeCmd) {
+          // If numbers appear right after Z without a command, SVG defaults to implicit lineto
+          activeCmd = 'l';
+        }
+
+        switch (activeCmd) {
+          case 'M': {
+            const x = readNum();
+            const y = readNum();
+            if (x === null || y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            startX = curX;
+            startY = curY;
+            outputParts.push(explicitCmds ? `M ${curX} ${curY}` : `${curX} ${curY}`);
+            renderParts.push(`M ${curX} ${curY}`);
+            // Subsequent coordinate pairs after M become implicit L
+            activeCmd = 'L';
+            break;
+          }
+          case 'm': {
+            const dx = readNum();
+            const dy = readNum();
+            if (dx === null || dy === null) break;
+            if (isFirstImplicitMove) {
+              curX = fmtNum(dx);
+              curY = fmtNum(dy);
+              isFirstImplicitMove = false;
+            } else {
+              curX = fmtNum(curX + dx);
+              curY = fmtNum(curY + dy);
+            }
+            startX = curX;
+            startY = curY;
+            outputParts.push(explicitCmds ? `M ${curX} ${curY}` : `${curX} ${curY}`);
+            renderParts.push(`M ${curX} ${curY}`);
+            // Subsequent coordinate pairs after m become implicit l
+            activeCmd = 'l';
+            break;
+          }
+          case 'L': {
+            const x = readNum();
+            const y = readNum();
+            if (x === null || y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            outputParts.push(explicitCmds ? `L ${curX} ${curY}` : `${curX} ${curY}`);
+            renderParts.push(`L ${curX} ${curY}`);
+            break;
+          }
+          case 'l': {
+            const dx = readNum();
+            const dy = readNum();
+            if (dx === null || dy === null) break;
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            outputParts.push(explicitCmds ? `L ${curX} ${curY}` : `${curX} ${curY}`);
+            renderParts.push(`L ${curX} ${curY}`);
+            break;
+          }
+          case 'H': {
+            const x = readNum();
+            if (x === null) break;
+            curX = fmtNum(x);
+            outputParts.push(`H ${curX}`);
+            renderParts.push(`H ${curX}`);
+            break;
+          }
+          case 'h': {
+            const dx = readNum();
+            if (dx === null) break;
+            curX = fmtNum(curX + dx);
+            outputParts.push(`H ${curX}`);
+            renderParts.push(`H ${curX}`);
+            break;
+          }
+          case 'V': {
+            const y = readNum();
+            if (y === null) break;
+            curY = fmtNum(y);
+            outputParts.push(`V ${curY}`);
+            renderParts.push(`V ${curY}`);
+            break;
+          }
+          case 'v': {
+            const dy = readNum();
+            if (dy === null) break;
+            curY = fmtNum(curY + dy);
+            outputParts.push(`V ${curY}`);
+            renderParts.push(`V ${curY}`);
+            break;
+          }
+          case 'A': {
+            const rx = readNum(), ry = readNum(), rot = readNum(), laf = readNum(), sf = readNum(), x = readNum(), y = readNum();
+            if (y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            const seg = `A ${fmtNum(rx)} ${fmtNum(ry)} ${fmtNum(rot)} ${laf} ${sf} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'a': {
+            const rx = readNum(), ry = readNum(), rot = readNum(), laf = readNum(), sf = readNum(), dx = readNum(), dy = readNum();
+            if (dy === null) break;
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            const seg = `A ${fmtNum(rx)} ${fmtNum(ry)} ${fmtNum(rot)} ${laf} ${sf} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'C': {
+            const x1 = readNum(), y1 = readNum(), x2 = readNum(), y2 = readNum(), x = readNum(), y = readNum();
+            if (y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            const seg = `C ${fmtNum(x1)} ${fmtNum(y1)} ${fmtNum(x2)} ${fmtNum(y2)} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'c': {
+            const dx1 = readNum(), dy1 = readNum(), dx2 = readNum(), dy2 = readNum(), dx = readNum(), dy = readNum();
+            if (dy === null) break;
+            const ax1 = fmtNum(curX + dx1), ay1 = fmtNum(curY + dy1);
+            const ax2 = fmtNum(curX + dx2), ay2 = fmtNum(curY + dy2);
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            const seg = `C ${ax1} ${ay1} ${ax2} ${ay2} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'S': {
+            const x2 = readNum(), y2 = readNum(), x = readNum(), y = readNum();
+            if (y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            const seg = `S ${fmtNum(x2)} ${fmtNum(y2)} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 's': {
+            const dx2 = readNum(), dy2 = readNum(), dx = readNum(), dy = readNum();
+            if (dy === null) break;
+            const ax2 = fmtNum(curX + dx2), ay2 = fmtNum(curY + dy2);
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            const seg = `S ${ax2} ${ay2} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'Q': {
+            const x1 = readNum(), y1 = readNum(), x = readNum(), y = readNum();
+            if (y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            const seg = `Q ${fmtNum(x1)} ${fmtNum(y1)} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'q': {
+            const dx1 = readNum(), dy1 = readNum(), dx = readNum(), dy = readNum();
+            if (dy === null) break;
+            const ax1 = fmtNum(curX + dx1), ay1 = fmtNum(curY + dy1);
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            const seg = `Q ${ax1} ${ay1} ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 'T': {
+            const x = readNum(), y = readNum();
+            if (y === null) break;
+            curX = fmtNum(x);
+            curY = fmtNum(y);
+            const seg = `T ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          case 't': {
+            const dx = readNum(), dy = readNum();
+            if (dy === null) break;
+            curX = fmtNum(curX + dx);
+            curY = fmtNum(curY + dy);
+            const seg = `T ${curX} ${curY}`;
+            outputParts.push(seg);
+            renderParts.push(seg);
+            break;
+          }
+          default:
+            idx++;
+            break;
+        }
+      }
+
+      return {
+        outputPath: outputParts.join(' '),
+        renderPath: renderParts.join(' '),
+      };
+    }
+
+    /**
+     * Parses all records, converts paths, updates the output box, and renders the SVG preview.
+     */
+    function processConversion() {
+      try {
+        const raw = extractRawData(inputArea.value);
+        const records = raw
+          .split('|')
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        const explicitCmds = optExplicitCmds.checked;
+        const wrapJs = optWrapJs.checked;
+        const onePerLine = optOnePerLine.checked;
+
+        const parsedStates = [];
+        const outputLines = [];
+        let malformedCount = 0;
+
+        records.forEach((record, i) => {
+          const parts = record.split(',');
+          if (parts.length < 5) {
+            malformedCount++;
+            return;
+          }
+
+          const id = parts[0].trim();
+          const fullName = parts[1].trim();
+          const cx = parseFloat(parts[2].trim());
+          const cy = parseFloat(parts[3].trim());
+          // Join remainder in case someone accidentally had an extra comma, though format has none
+          const rawPath = parts.slice(4).join(' ').trim();
+
+          const { outputPath, renderPath } = convertRelativePathToAbsolute(rawPath, explicitCmds);
+
+          parsedStates.push({
+            id,
+            fullName,
+            cx: isNaN(cx) ? 0 : cx,
+            cy: isNaN(cy) ? 0 : cy,
+            rawPath,
+            outputPath,
+            renderPath,
+          });
+
+          const isLast = i === records.length - 1;
+          const suffix = isLast ? '' : '|';
+          outputLines.push(`  ${id},${fullName},${parts[2].trim()},${parts[3].trim()},${outputPath}${suffix}`);
+        });
+
+        const joinedBody = onePerLine ? outputLines.join('\n') : outputLines.map(l => l.trim()).join(' ');
+
+        if (wrapJs) {
+          outputArea.value = `const stateString = \`\n${joinedBody}\n\`\n  .split("|")\n  .map((line) => line.trim())\n  .filter(Boolean)\n  .map((line) => line.split(","));`;
+        } else {
+          outputArea.value = joinedBody;
+        }
+
+        stateCountText.textContent = `${parsedStates.length} State${parsedStates.length === 1 ? '' : 's'} Converted`;
+        renderSvgMap(parsedStates);
+
+        if (malformedCount > 0) {
+          showNotification(`Converted ${parsedStates.length} records. Skipped ${malformedCount} malformed line(s) missing 5 comma-separated fields.`, 'warn');
+        } else {
+          hideNotification();
+        }
+      } catch (err) {
+        console.error(err);
+        showNotification(`Conversion error: ${err.message}`, 'error');
+      }
+    }
+
+    /**
+     * Renders the converted absolute SVG paths, center-of-mass dots, and state labels.
+     */
+    function renderSvgMap(states) {
+      statesLayer.innerHTML = '';
+      centroidsLayer.innerHTML = '';
+      labelsLayer.innerHTML = '';
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+      states.forEach((st, idx) => {
+        // Path element
+        const pathEl = document.createElementNS(svgNS, 'path');
+        pathEl.setAttribute('d', st.renderPath);
+        pathEl.setAttribute('fill', idx % 2 === 0 ? '#1e293b' : '#243247');
+        pathEl.setAttribute('stroke', '#64748b');
+        pathEl.setAttribute('stroke-width', '1');
+        pathEl.setAttribute('stroke-linejoin', 'round');
+        pathEl.classList.add('state-path');
+
+        const inspectState = () => {
+          inspectorBadge.textContent = st.id;
+          inspectorBadge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+          inspName.textContent = `${st.id} — ${st.fullName}`;
+          inspCenter.textContent = `(${st.cx}, ${st.cy})`;
+          inspRelPath.textContent = st.rawPath;
+          inspAbsPath.textContent = st.outputPath;
+          inspRelCount.textContent = `${st.rawPath.length} chars`;
+          inspAbsCount.textContent = `${st.outputPath.length} chars`;
+        };
+
+        pathEl.addEventListener('mouseenter', inspectState);
+        pathEl.addEventListener('click', inspectState);
+        statesLayer.appendChild(pathEl);
+
+        // Center-of-mass marker dot
+        const circleEl = document.createElementNS(svgNS, 'circle');
+        circleEl.setAttribute('cx', st.cx);
+        circleEl.setAttribute('cy', st.cy);
+        circleEl.setAttribute('r', '2.3');
+        circleEl.setAttribute('fill', '#fb7185');
+        circleEl.setAttribute('stroke', '#0f172a');
+        circleEl.setAttribute('stroke-width', '0.7');
+        circleEl.style.pointerEvents = 'none';
+        centroidsLayer.appendChild(circleEl);
+
+        // State ID text label
+        const textEl = document.createElementNS(svgNS, 'text');
+        textEl.setAttribute('x', st.cx);
+        textEl.setAttribute('y', st.cy - 4.5);
+        textEl.setAttribute('text-anchor', 'middle');
+        textEl.setAttribute('fill', '#cbd5e1');
+        textEl.setAttribute('font-size', '7.5');
+        textEl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        textEl.setAttribute('font-weight', '600');
+        textEl.style.pointerEvents = 'none';
+        textEl.textContent = st.id;
+        labelsLayer.appendChild(textEl);
+
+        // Track bounding box from centers for dynamic viewBox fallback
+        if (st.cx < minX) minX = st.cx;
+        if (st.cy < minY) minY = st.cy;
+        if (st.cx > maxX) maxX = st.cx;
+        if (st.cy > maxY) maxY = st.cy;
+      });
+
+      // Automatically fit viewBox to rendered geometry if valid
+      try {
+        const bbox = statesLayer.getBBox();
+        if (bbox && bbox.width > 0 && bbox.height > 0) {
+          const pad = 22;
+          mapPreview.setAttribute(
+            'viewBox',
+            `${Math.floor(bbox.x - pad)} ${Math.floor(bbox.y - pad)} ${Math.ceil(bbox.width + pad * 2)} ${Math.ceil(bbox.height + pad * 2)}`
+          );
+        }
+      } catch (e) {
+        mapPreview.setAttribute('viewBox', '0 0 780 455');
+      }
+
+      // Select first state by default in inspector if available
+      if (states.length > 0 && inspName.textContent === '—') {
+        const first = states[0];
+        inspectorBadge.textContent = first.id;
+        inspName.textContent = `${first.id} — ${first.fullName}`;
+        inspCenter.textContent = `(${first.cx}, ${first.cy})`;
+        inspRelPath.textContent = first.rawPath;
+        inspAbsPath.textContent = first.outputPath;
+        inspRelCount.textContent = `${first.rawPath.length} chars`;
+        inspAbsCount.textContent = `${first.outputPath.length} chars`;
+      }
+    }
+
+    /**
+     * Notification banner helper
+     */
+    function showNotification(msg, type = 'info') {
+      const box = document.getElementById('notificationBox');
+      const msgEl = document.getElementById('notificationMsg');
+      const iconEl = document.getElementById('notificationIcon');
+      box.classList.remove('hidden', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-300', 'bg-amber-500/10', 'border-amber-500/30', 'text-amber-300', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+
+      if (type === 'error') {
+        box.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-300');
+        iconEl.textContent = '⚠️';
+      } else if (type === 'warn') {
+        box.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
+        iconEl.textContent = 'ℹ️';
+      } else {
+        box.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+        iconEl.textContent = '✓';
+      }
+      msgEl.textContent = msg;
+    }
+
+    function hideNotification() {
+      document.getElementById('notificationBox').classList.add('hidden');
+    }
+
+    // Event Listeners
+    convertBtn.addEventListener('click', processConversion);
+    inputArea.addEventListener('input', processConversion);
+    optWrapJs.addEventListener('change', processConversion);
+    optExplicitCmds.addEventListener('change', processConversion);
+    optOnePerLine.addEventListener('change', processConversion);
+
+    resetBtn.addEventListener('click', () => {
+      inputArea.value = DEFAULT_STATE_STRING;
+      inspName.textContent = '—';
+      processConversion();
+      showNotification('Reset to default US states dataset.', 'info');
+    });
+
+    clearInputBtn.addEventListener('click', () => {
+      inputArea.value = '';
+      outputArea.value = '';
+      statesLayer.innerHTML = '';
+      centroidsLayer.innerHTML = '';
+      labelsLayer.innerHTML = '';
+      stateCountText.textContent = '0 States';
+      inspName.textContent = '—';
+      inspCenter.textContent = '—';
+      inspRelPath.textContent = '—';
+      inspAbsPath.textContent = '—';
+      inspectorBadge.textContent = 'Empty';
+    });
+
+    copyOutputBtn.addEventListener('click', () => {
+      outputArea.select();
+      outputArea.setSelectionRange(0, 999999);
+      try {
+        document.execCommand('copy');
+        copyBtnText.textContent = 'Copied!';
+        copyOutputBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+        copyOutputBtn.classList.add('bg-sky-600');
+        setTimeout(() => {
+          copyBtnText.textContent = 'Copy Output';
+          copyOutputBtn.classList.remove('bg-sky-600');
+          copyOutputBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        }, 1800);
+      } catch (err) {
+        showNotification('Unable to copy automatically. Please select the output text and press Ctrl/Cmd+C.', 'warn');
+      }
+    });
+
+    // Layer Visibility Toggles
+    toggleCentroids.addEventListener('change', (e) => {
+      centroidsLayer.style.display = e.target.checked ? 'inline' : 'none';
+    });
+    toggleLabels.addEventListener('change', (e) => {
+      labelsLayer.style.display = e.target.checked ? 'inline' : 'none';
+    });
+    toggleGrid.addEventListener('change', (e) => {
+      gridLayer.style.display = e.target.checked ? 'inline' : 'none';
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      inputArea.value = DEFAULT_STATE_STRING;
+      processConversion();
+    });
+  </script>
+</body>
+</html>

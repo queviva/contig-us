@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+ viewBox="0 0 500 500"
+ style="background-color: #eee;"
+>
+ <style>
+  path { 
+    fill: orange;
+    stroke: red;
+    stroke-width: 2px;
+    opacity: 0.3;
+  }
+  path:hover {
+    opacity: 0.6;
+  }
+  #XX {
+    fill: none;
+    stroke: #0ff;
+    stroke-width: 1px;
+    opacity: 1;
+  }
+ </style>
+  <g transform="scale(0.5)">
+  <path id="PA" d="m 0 300 v -110 l 25 -25 v 15 h 150 l 30 30 l -30 30 l 30 30 l -30 30 a 15 15 0 0 0 -30 0 z "/>
+  <path id="NY" d=" m 25 165 l 20 -20 v -50 l 22 22 h 67 v -61 l 30 -30 h 73 v 216 h 35 l -5 5 h -35 l 5 -5 l -62 -62 h -150 z "/>
+  <path id="NJ" d="m 175 240 l 30 -30 l 28 28 l -12 12 l 20 20 v 60 h -36 l -30 -30 l 30 -30 z "/> 
+
+  <path id="DE" d="m 145 300 a 15 15 0 0 1 30 0 v 50 l 20 20 h -50 z "/>
+
+  <path id="MD" d="
+  m 25 300 
+  h 120 
+  v 70
+  h 50
+  l -40 40
+  l -30 -30
+  v -50
+  l -2 2
+  v 48
+  h -40
+  l 20 -20
+  l -52 -52
+  l -26 26
+  z"/>
+
+
+  <path id="DC" d="M 83 328 l 26 26 l -26 26 l -26 -26 z "/>
+
+  <path id="XX" d="
+  M 25 300 
+  v 34
+  l 26 -26
+  l 26 26
+  l -10 10
+  l -14 -14
+  l -50 50
+  v -16
+  l -66 66
+  h -48
+  v -54
+  l 104 -104
+  v -20
+  h 7
+  v 48
+  z
+  "/>
+ </g>
+</svg> 
