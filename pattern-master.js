@@ -23,8 +23,8 @@ const allDs = {
     "M0 1.2V0h1v.2l.2 -.2h.2l-.4 .4v.2l.6 -.6h.2l-.8 .8v.2l1 -1v.2l-.8 .8h-.2l-1 1v-.2l.8 -.8H.6l-.6 .6v-.2l.4 -.4h-.2zM.2 2h.6l.2 -.2v-.2l-.4 .4h-.2l.6 -.6v-.2zM1.4 1H2V.8l-.2 .2h-.2l.4 -.4V.4",
 };
 
-const makePath = (d, f) => {
-  return `<path d="${d}" fill="${f}" fill-rule="evenodd" stroke="none" stroke-width="0" />`;
+const makePath = (d, f, transform = "") => {
+  return `<path d="${d}" fill="${f}" fill-rule="evenodd" stroke="none" stroke-width="0" ${transform ? `transform-origin="1 1" transform="${transform}"` : ""} />`;
 };
 
 const MIG = (defs, id, url, scl = 1) => {
@@ -35,16 +35,38 @@ const MIG = (defs, id, url, scl = 1) => {
 };
 
 const PAT = (defs, id, typ, ...opts) => {
-  const [scl = 1.3, rot = 45] = [...opts.filter((a) => !isNaN(Number(a)))];
-  const [col = "currentColor", bak] = [...opts.filter((a) => CSS.supports("color", a))];
+  let rot = 45;
+  const colors = [];
+  const scales = [];
+
+  for (const opt of opts) {
+    const val = String(opt).trim();
+    const lower = val.toLowerCase();
+
+    if (lower.endsWith('deg')) {
+      rot = parseFloat(val);
+    } else if (val.endsWith('%')) {
+      scales.push(parseFloat(val) / 100);
+    } else if (CSS.supports("color", val)) {
+      colors.push(val);
+    } else if (!isNaN(Number(val))) {
+      scales.push(Number(val));
+    }
+  }
+
+  // scales[0] = pattern container scale, scales[1] = inner path scale
+  const [patternScl = 1.3, pathScl] = scales;
+  const [col = "currentColor", bak] = colors;
   const hasPrefix = typ.toLowerCase().startsWith("x");
   const baseType = hasPrefix ? typ.slice(1) : typ;
 
+  const pathTransform = pathScl ? `scale(${pathScl})` : "";
+
   defs.insertAdjacentHTML(
     "beforeend",
-    `<pattern id="${id}" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot}) scale(${scl})">` +
+    `<pattern id="${id}" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot}) scale(${patternScl})">` +
       `${bak ? makePath("M0 0H2V2H0Z", bak) : ""}` +
-      `${makePath((hasPrefix ? "M0 0H2V2H0Z" : "") + (allDs[baseType] || baseType), col)}` +
+      `${makePath((hasPrefix ? "M0 0H2V2H0Z" : "") + (allDs[baseType] || baseType), col, pathTransform)}` +
       `</pattern>`,
   );
 };

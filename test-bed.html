@@ -6,12 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contig US</title>
   <style>
+    body {
+      background-color: #111;
+    } 
     contig-us {
+      border: 1px solid #eee;
       --trans-dur: 400ms;
       display: inline-block;
       width: 100%;
       font-size: 10px;
-      color: black;
+      color: white;
       fill: grey;
       stroke: white;
       stroke-width: 1px;
@@ -20,33 +24,48 @@
     }
 
     [data-contig-us-caption="US"] {
-      color: darkred;
+      color: purple;
       font-size: 30px;
       font-weight: bold;
+      filter: blur(1px);
       /* --contig-us-ID-color: darkred; */
       /* --contig-us-ID-size: 30px; */
     }
+
+    [data-contig-us-shape="US"] {
+      pointer-events: none;
+      filter: blur(3px);
     }
 
-    [data-contig-us-group] {
+    [data-contig-us] {
       color: inherit;
+      fill-opacity: 0.4;
+      filter: blur(0px);
       transform: scale(1);
       transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
     }
 
-    [data-contig-us-group]:hover {
+    [data-contig-us]:hover {
       color: white;
       fill: url(#plaid);
+      fill-opacity: 1;
       stroke: white;
       transform: scale(1.1);
       transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
     }
 
-    #mapperoo [data-contig-us-group="AK"]:hover {
+    [data-contig-us-group="MD"],
+    [data-contig-us-group="HI"],
+    [data-contig-us-group="DC"] {
+      color: white;
+      --contig-us-population-color: white;
+    }
+
+    #mapperoo [data-contig-us="AK"]:hover {
       fill: url(#greendots);
     }
 
-    #mappertwo [data-contig-us-group]:hover {
+    #mappertwo [data-contig-us]:hover {
       fill: url(#sketch-scribble);
       /* fill: url(#scribble); */
     }
@@ -58,10 +77,10 @@
 </head>
 
 <body>
-
-  <svg id="what_in_hell" viewBox="0 0 300 300" width="500px" height="200px" style="overflow:visible">
-    <defs>
-      <path id="scribble" d="M0 0H300 V300 H0Z" data-fill="pat(wave,darkred,white,5,45)" fill="sketch(
+  <div id="page">
+    <svg id="what_in_hell" viewBox="0 0 300 300" width="0px" height="0px">
+      <defs>
+        <path id="scribble" d="M0 0H300 V300 H0Z" data-fill="pat(wave,darkred,white,5,45)" fill="sketch(
           fill: burlywood,
           background: green,
           stroke: none,
@@ -70,13 +89,15 @@
           fillWeight: 8,
           roughness: 3.2
         )" />
-    </defs>
-    <rect width="300" height="300" fill="pat(plaid, orange, 20,45)" />
-  </svg>
-  <div id="page">
-    <contig-us id="mapperoo" x-no-captions x-no-events us-caption="MY UNITED STATES" us-border="4px #322"
+      </defs>
+    </svg>
+    <contig-us id="mapperoo" 
+      us-border="5px purple"
+      us-caption="MY UNITED STATES" 
+      x-no-abbreviations 
+      x-no-events 
       x-show-states="AR KS AK HI CA NY FL IL TX MT AZ">
-      <pattern id="plaid" fill="pat(plaid, 8, #111, orange)" />
+      <pattern id="plaid" fill="pat(dots, 3, 25%, purple, #111)" />
       <pattern id="greendots" fill="img(building0.png, 0.4)" />
     </contig-us>
     <contig-us id="mappertwo" no-captions style="fill:burlywood;display:linline-block;width:300px;"></contig-us>
@@ -104,7 +125,7 @@
       dataSet01[state.id] = `hsl(35,90%,${val}%)`
       dataSet02[state.id] = val;
       const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
-      patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
+      patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90}deg)`;
       hooberSet[state.id] = 'hoober';
       const pop = (Math.random() * 50).toFixed(1);
       populationSet[state.id] = pop + 'mil';
