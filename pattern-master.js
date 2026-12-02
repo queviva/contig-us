@@ -1,4 +1,4 @@
-const log = console.log; // debugger 
+const log = console.log; // debugger
 
 const svgNS = "http://www.w3.org/2000/svg";
 
@@ -43,9 +43,9 @@ const PAT = (defs, id, typ, ...opts) => {
     const val = String(opt).trim();
     const lower = val.toLowerCase();
 
-    if (lower.endsWith('deg')) {
+    if (lower.endsWith("deg")) {
       rot = parseFloat(val);
-    } else if (val.endsWith('%')) {
+    } else if (val.endsWith("%")) {
       scales.push(parseFloat(val) / 100);
     } else if (CSS.supports("color", val)) {
       colors.push(val);
@@ -73,16 +73,36 @@ const PAT = (defs, id, typ, ...opts) => {
 
 const SKT = (defs, id, opts, obj) => {
   if (!rough) return;
+
   const newG = rough.svg(obj).path(obj.getAttribute("d"), opts);
   newG.setAttribute("transform", obj.getAttribute("transform") ?? "");
-  const { x, y, width, height } = obj.getBBox();
-  return defs.insertAdjacentHTML(
+
+  let x = 0, y = 0, width = 100, height = 100;
+
+  try {
+    const bbox = obj.getBBox();
+    if (bbox.width > 0 && bbox.height > 0) {
+      ({ x, y, width, height } = bbox);
+    }
+  } catch {
+    const vb = obj.getAttribute("viewBox");
+    if (vb) {
+      const [vx, vy, vw, vh] = vb.trim().split(/[\s,]+/).map(Number);
+      if ([vx, vy, vw, vh].every(n => !isNaN(n))) {
+        x = vx; y = vy; width = vw; height = vh;
+      }
+    }
+  }
+
+  defs.insertAdjacentHTML(
     "beforeend",
-    `<pattern id="${id}" width="1" height="1" patternUnits="objectBoundingBox" viewBox="${x} ${y} ${width} ${height}" preserveAspectRatio="none">${
-      CSS.supports("color", opts.background)
-        ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="darkred" />`
-        : ""
-    }${newG.outerHTML}</pattern>`,
+    `<pattern id="${id}" width="1" height="1" patternUnits="objectBoundingBox"
+       viewBox="${x} ${y} ${width} ${height}" preserveAspectRatio="none">
+      ${CSS.supports("color", opts.background)
+        ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${opts.background}" />`
+        : ""}
+      ${newG.outerHTML}
+    </pattern>`
   );
 };
 
@@ -118,12 +138,19 @@ const handleFill = (obj) => {
 
   if (!/^(?:sketch|pat|ima?g)\w*\(/i.test(fill) || !defs) return;
 
+  if (fillCache.has(fill)) {
+    obj.setAttribute("fill", `url(#${fillCache.get(fill)})`);
+    return;
+  }
+
   const id =
     obj.localName === "pattern"
       ? obj.id
       : fill.startsWith("sketch")
         ? `sketch-${obj.id ? obj.id : crypto.randomUUID()}`
         : btoa(encodeURIComponent(fill)).replace(/[+/=]/g, "_");
+
+  fillCache.set(fill, id);
 
   obj.setAttribute(
     "fill",

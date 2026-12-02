@@ -8,7 +8,8 @@
   <style>
     body {
       background-color: #111;
-    } 
+    }
+
     contig-us {
       border: 1px solid #eee;
       --trans-dur: 400ms;
@@ -24,12 +25,11 @@
     }
 
     [data-contig-us-caption="US"] {
-      color: purple;
+      color: #909;
       font-size: 30px;
       font-weight: bold;
-      filter: blur(1px);
-      /* --contig-us-ID-color: darkred; */
-      /* --contig-us-ID-size: 30px; */
+      -webkit-text-stroke: 0.5px #eee;
+      opacity: 0.5;
     }
 
     [data-contig-us-shape="US"] {
@@ -40,34 +40,31 @@
     [data-contig-us] {
       color: inherit;
       fill-opacity: 0.4;
-      filter: blur(0px);
       transform: scale(1);
       transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
     }
 
     [data-contig-us]:hover {
-      color: white;
+      color: #606;
       fill: url(#plaid);
       fill-opacity: 1;
-      stroke: white;
+      /* stroke: #606; */
+      stroke: #eee;
       transform: scale(1.1);
       transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
-    }
+      --contig-us-population-color: #606;
 
-    [data-contig-us-group="MD"],
-    [data-contig-us-group="HI"],
-    [data-contig-us-group="DC"] {
-      color: white;
-      --contig-us-population-color: white;
-    }
 
-    #mapperoo [data-contig-us="AK"]:hover {
-      fill: url(#greendots);
+      filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.8))
+          drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
     }
 
     #mappertwo [data-contig-us]:hover {
       fill: url(#sketch-scribble);
-      /* fill: url(#scribble); */
+    }
+
+    #mappertwo [data-contig-us="AK"]:hover {
+      fill: url(#greendots);
     }
   </style>
   <script>const log = console.log;</script>
@@ -78,27 +75,27 @@
 
 <body>
   <div id="page">
-    <svg id="what_in_hell" viewBox="0 0 300 300" width="0px" height="0px">
-      <defs>
-        <path id="scribble" d="M0 0H300 V300 H0Z" data-fill="pat(wave,darkred,white,5,45)" fill="sketch(
-          fill: burlywood,
-          background: green,
-          stroke: none,
-          hachureAngle: -60,
-          hachureGap: 20,
-          fillWeight: 8,
-          roughness: 3.2
-        )" />
-      </defs>
-    </svg>
+
     <contig-us id="mapperoo" 
-      us-border="5px purple"
+      us-border="5px purple" 
       us-caption="MY UNITED STATES" 
       x-no-abbreviations 
-      x-no-events 
-      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ">
-      <pattern id="plaid" fill="pat(dots, 3, 25%, purple, #111)" />
+      x-no-events
+      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ"
+    >
+      <pattern id="plaid" fill="pat(love, 3, 45%, #606, #111)" />
       <pattern id="greendots" fill="img(building0.png, 0.4)" />
+      <pattern>
+        <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+          fill: burlywood,
+          background: darkred,
+          stroke: none,
+          hachureAngle: -60,
+          hachureGap: 8,
+          fillWeight: 2,
+          roughness: 3.2
+        )" />
+      </pattern>
     </contig-us>
     <contig-us id="mappertwo" no-captions style="fill:burlywood;display:linline-block;width:300px;"></contig-us>
     <div id="mp2_title" style="

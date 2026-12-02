@@ -156,6 +156,7 @@ class ContigUS extends HTMLElement {
   #stateList;
   #zzTop;
   #isAppending = false;
+  #controller;
 
   static get observedAttributes() {
     return ["show-states"];
@@ -172,6 +173,8 @@ class ContigUS extends HTMLElement {
 
   connectedCallback() {
     if (this.#svg) return;
+    this.#controller = new AbortController();
+    const { signal } = this.#controller;
 
     this.#svg = makeTag({
       svg: {
@@ -229,14 +232,19 @@ class ContigUS extends HTMLElement {
     }
 
     if (!this.hasAttribute("no-events")) {
-      this.#svg.addEventListener("click", this);
+      this.#svg.addEventListener("click", this, { signal });
       this.forEachState((state) => {
-        state.group.addEventListener("pointerenter", this);
-        state.group.addEventListener("pointerleave", this);
+        state.group.addEventListener("pointerenter", this, { signal });
+        state.group.addEventListener("pointerleave", this, { signal });
       });
     }
 
     this.append(this.#svg);
+  }
+
+  disconnectedCallback() {
+    this.#controller?.abort();
+    this.#controller = null;
   }
 
   handleEvent(e) {
