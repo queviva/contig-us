@@ -1,11 +1,12 @@
 const log = console.log; // !!! DEBUGG !!! //
 
-const stateString = `
+// (c) AArdvark AAronson - MCMLXXXVIII
+const stateData = `
   US,The United States,360,190,40 15 345 0 0 -5 6 0 0 5 66 18 -34 23.5 25 0 0 0 28 -19.5 0 11 14.5 8.6 31 0 4 11.4 -11.5 0 0 6 -3 -6 -26 0 -9 27 12 -15 -10 30 0 33 12 0 3 -5 0 -42 16 -22 18.75 0 7.75 21 -11.25 15.5 3.75 3.5 9.5 -13 8.5 23 -14 19 0 0 14 7 49 -44.4 0 -17.6 14 5 18 0 0 -17 21 -19 60 0 11 -44 19 0 0 34 10 10 -36 36 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -5 -5 0 14 -42 0 -5 5 0 4 20 0 -1 1 -20 0 1 -1 -2 -2 -5 5 6 6 0 23 -14 0 -8 -8 0 14 6 6 0 0 -15 15 -9 -9 0 -14 -1 2 0 10 -15 0 0 0 10 10 -7 7 12 12 0 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -35 46 20 55 0 24 -15 0 -20 -40 0 -20 -17 -10 -17 6 0 -10 -53 0 -6 -3 -3 6 11 0 0 7 12 6 -2 4 -10 -5 -22 0 0 -5 -31 0 -45 26 0 26 -32 -17.5 -21 -34.5 -8 0 0 18.3 -33 -18.3 -18.5 -31 -22.5 0 0 6 -39 0 -42 -17 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11 0 -53 6 -70 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
   WA,Washington,70,45,40 15 73 0 0 55 -68 6 -16 -6 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
   OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
   CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
-  NV,Nevada,113,185,75 140 75 0 0 93 -8 0 0 18.4 -67 -61.4|
+  NV,Nevada,114,183,75 140 75 0 0 93 -8 0 0 18.4 -67 -61.4|
   ID,Idaho,146,110,113 15 13 0 0 22 19 29 4 0 0 13 5 0 15.6 24 17.4 -11 0 48 -74 0 0 -42 -6 -5 13 -16 -7 -7|
   UT,Utah,181,186,150 140 37 0 0 16 25 0 0 64 -62 0|
   AZ,Arizona,180,257,150 220 62 0 0 85 -29 0 -42 -17 7 -31 -6 -5.6 0 -18.4 8 0|
@@ -59,10 +60,7 @@ const stateString = `
   .filter(Boolean)
   .map((line) => line.split(","));
 
-const tagName =
-  [...document.scripts]
-    .find((s) => s.type === "module" && s.src === import.meta.url)
-    ?.getAttribute("tag") || "contig-us";
+const tagName = new URL(import.meta.url).searchParams.get("tag") || "contig-us";
 
 const makeTag = (vals) => {
   let [tag, atts] = Object.entries(vals)[0];
@@ -104,8 +102,8 @@ class State {
     this.shape = makeTag({
       path: {
         [`data-${tagName}-shape`]: id,
-        d: `m${d}z`,
-        // d: `M${d}Z`,
+        // d: `M${d}Z`, // for asbolute paths
+        d: `m${d}z`, // for relative paths
         style: `transform-origin: ${x}px ${y}px;`,
       },
     });
@@ -136,7 +134,6 @@ class State {
           overflow: visible;
           width: 10px;
           height: 10px;
-          transform-origin: ${x}px ${y}px;
         `,
       },
     });
@@ -164,11 +161,12 @@ class ContigUS extends HTMLElement {
 
   constructor() {
     super();
-    for (const [id, name, x, y, d] of stateString) {
+    for (const [id, name, x, y, d] of stateData) {
       const state = new State({ id, name, x, y, d });
       this.#allStates.set(id, state);
       this[id] = state;
     }
+    this.#allStates.delete("US");
   }
 
   connectedCallback() {
@@ -196,12 +194,12 @@ class ContigUS extends HTMLElement {
     if (this.hasAttribute("us-border")) {
       let zindex = "prepend";
 
-      const atts = { fill: "none" };
+      const atts = { fill: "none", [`data-${tagName}-border`]: "US" };
 
       const tmp = this.getAttribute("us-border") ?? "";
 
-      for (const token of tmp.split(/[\s,]+/).filter(Boolean)) {
-        if ("top".includes(token.toLowerCase())) {
+      for (const token of tmp.split(/(?:\s*,\s*|\s+)(?![^()]*\))/).filter(Boolean)) {
+        if (token.toLowerCase() === "top") {
           zindex = "append";
         } else if (CSS.supports("color", token)) {
           atts.stroke ? (atts.fill = token) : (atts.stroke = token);
@@ -219,13 +217,12 @@ class ContigUS extends HTMLElement {
 
     this.showStates(this.getAttribute("show-states"));
 
-    if (this.hasAttribute("us-caption")) {
-      const cap = this.getAttribute("us-caption") ?? "";
-      this.set("ID", { US: cap });
+    if (this.hasAttribute("us-title")) {
+      const title = this.getAttribute("us-title") ?? "";
+      this.set("ID", { US: title });
+      this.US.caption.setAttribute(`data-${tagName}-title`, "US");
       this.#svg.append(this.US.fob);
     }
-
-    this.#allStates.delete("US");
 
     if (!this.hasAttribute("no-abbreviations")) {
       this.set("ID", (s) => s.id);
@@ -300,9 +297,17 @@ class ContigUS extends HTMLElement {
                 let el = s.caps[key];
                 if (v == null) return (el?.remove(), delete s.caps[key]);
                 if (!el) {
-                  el = s.caps[key] = document.createElement("div");
-                  el.setAttribute(`data-${tagName}-${key}`, s.id);
-                  el.style.cssText = `text-align:center;white-space:nowrap;font-size:var(--${tagName}-${key}-size, inherit);color:var(--${tagName}-${key}-color, inherit)`;
+                  el = s.caps[key] = makeTag({
+                    div: {
+                      [`data-${tagName}-${key}`]: s.id,
+                      style: `
+                        transform-origin:${s.x}px ${s.y}px;
+                        text-align:center;
+                        white-space:nowrap;
+                        font-size:var(--${tagName}-${key}-size, inherit);
+                        color:var(--${tagName}-${key}-color, inherit)`,
+                    },
+                  });
                   s.caption.append(el);
                 }
                 el.textContent = v;
