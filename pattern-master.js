@@ -10,17 +10,18 @@ const allDs = {
   hatch: "M0 0 V2H1V0Z",
   chex: "M0 0H1V2H2V1H0Z",
   check: "M0 0H1V2H2V1H0Z",
-  cross: "M0 0V2H2V1.75H.25V0Z",
-  saw: "M 0 2V1L1 0L2 1V2L1 1Z",
+  cross: "M-99 .9H.9V-99H1.1V.9H99V1.1H1.1V99H.9V1.1H-99Z",
+  saw: "M0 2V1L1 0L2 1V2L1 1Z",
   strip: "M.5 0H1.5L0 1.5V.5ZM2 .5V1.5L1.5 2H.5Z",
   wave: "M0 0H.5V.5H0ZM1 0H2V.5H1.5V1.5H.5V2H0V1H1V0Z",
   curve: "M0 0.5c1 -.5 1 .5 2 0v1c-1 .5 -1 -.5 -2 0z",
   love: "M1.5 1.5 h-.8 a.3 .3 0 0 1 0 -.8 a.3 .3 0 0 1 .8 0 z",
   stars: "M.45 .45l.50 .25l.41 -.4l-.09 .57l.51 .26l-.57 .08l-.08 .57l-.26 -.51l-.57 .09l.4 -.41z",
+  stix: "M.375 .375h.25v.5h.25v-.5h.75v.25h-.5v.25h.5v.75h-.25v-.5h-.25v.5h-.75v-.25h.5v-.25h-.5z",
   scales:
     "M0 2V1.8A1.5 1.5 0 0 1 1.6 1.6A1.5 1.5 0 0 1 1.8 0H2V.2A1.3 1.3 0 0 0 2 1.8V2H1.8A1.3 1.3 0 0 0 .2 2ZM0 .2A1.3 1.3 0 0 1 .2 0H0Z",
   plaid:
-    "M0 1.2V0h1v.2l.2 -.2h.2l-.4 .4v.2l.6 -.6h.2l-.8 .8v.2l1 -1v.2l-.8 .8h-.2l-1 1v-.2l.8 -.8H.6l-.6 .6v-.2l.4 -.4h-.2zM.2 2h.6l.2 -.2v-.2l-.4 .4h-.2l.6 -.6v-.2zM1.4 1H2V.8l-.2 .2h-.2l.4 -.4V.4",
+    "M0 1.2V0h1v.2l.2 -.2h.2l-.4 .4v.2l.6 -.6h.2l-.8 .8v.2l1 -1v.2l-.8 .8h-.2l-1 1v-.2l.8 -.8H.6l-.6 .6v-.2l.4 -.4h-.2zM.2 2h.6l.2 -.2v-.2l-.4 .4h-.2l.6 -.6v-.2zM1.4 1H2V.8l-.2 .2h-.2l.4 -.4V.4z",
 };
 
 const makePath = (d, f, transform = "") => {
@@ -72,12 +73,18 @@ const PAT = (defs, id, typ, ...opts) => {
 };
 
 const SKT = (defs, id, opts, obj) => {
-  if (!rough) return;
+  if (!globalThis.rough) {
+    console.warn("rough.js needed as rough for sketch");
+    return;
+  }
 
   const newG = rough.svg(obj).path(obj.getAttribute("d"), opts);
   newG.setAttribute("transform", obj.getAttribute("transform") ?? "");
 
-  let x = 0, y = 0, width = 100, height = 100;
+  let x = 0,
+    y = 0,
+    width = 100,
+    height = 100;
 
   try {
     const bbox = obj.getBBox();
@@ -85,12 +92,9 @@ const SKT = (defs, id, opts, obj) => {
       ({ x, y, width, height } = bbox);
     }
   } catch {
-    const vb = obj.getAttribute("viewBox");
-    if (vb) {
-      const [vx, vy, vw, vh] = vb.trim().split(/[\s,]+/).map(Number);
-      if ([vx, vy, vw, vh].every(n => !isNaN(n))) {
-        x = vx; y = vy; width = vw; height = vh;
-      }
+    const vbox = obj.getAttribute("viewBox");
+    if (vbox) {
+      [x, y, width, height] = vbox.split(/\s+/);
     }
   }
 
@@ -98,16 +102,18 @@ const SKT = (defs, id, opts, obj) => {
     "beforeend",
     `<pattern id="${id}" width="1" height="1" patternUnits="objectBoundingBox"
        viewBox="${x} ${y} ${width} ${height}" preserveAspectRatio="none">
-      ${CSS.supports("color", opts.background)
-        ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${opts.background}" />`
-        : ""}
+      ${
+        CSS.supports("color", opts.background)
+          ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${opts.background}" />`
+          : ""
+      }
       ${newG.outerHTML}
-    </pattern>`
+    </pattern>`,
   );
 };
 
 const makeURL = (defs, id, fill, obj) => {
-  if (fill.startsWith("sketch(")) {
+  if (/^sketch\(/.test(fill)) {
     SKT(
       defs,
       id,

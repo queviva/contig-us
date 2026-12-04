@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contig US</title>
+  <title>Contig~US</title>
   <style>
     @scope (#mapperoo) {
       border: 1px solid black;
@@ -19,16 +19,6 @@
       --contig-us-population-color: white;
       --contig-us-population-size: 0.5em;
 
-      [data-contig-us-caption="US"] {
-        --contig-us-ID-size: 30px;
-        --contig-us-ID-color: orange;
-        font-style: italic;
-      }
-
-      .inviz {
-        opacity: 0.0;
-      }
-
       [data-contig-us-group] {
         color: inherit;
         transform: scale(1);
@@ -36,18 +26,18 @@
 
         &:hover {
           color: white;
-          fill: url(#plaid);
+          fill: url(#pattern);
           stroke: white;
           transform: scale(1.1);
           transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
 
           &[data-contig-us-group="AZ"] {
-            fill: url(#mig00);
+            fill: url(#image);
             stroke: #303;
           }
 
           &[data-contig-us-group="CO"] {
-            fill: url(#plaid);
+            fill: url(#sketch-scribble);
             stroke: #030;
           }
 
@@ -67,35 +57,47 @@
       }
     }
   </style>
-  <script>const log = console.log;</script>
-  <script src="rough.js"></script>
-  <script type="module" src="pattern-master.js"></script>
-  <script type="module" src="contig-us.js" xxx-tag="contig-us"></script>
 </head>
 
 <body>
   <div id="page">
     <contig-us id="mapperoo" 
-     x-us-caption="MY UNITED STATES of WHATEVER" 
+     dc-star
      us-border="4px #322 #322"
      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ" 
      x-no-abbreviations
-     x-no-events>
-      <pattern id="plaid" fill="pat(hatch, 3, #999, #eee)" />
-      <pattern id="mig00" fill="img(building0.png, 0.4)" />
+     x-no-events
+    >
+      <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)" />
+      <pattern id="image" fill="img(building0.png, 0.4)" />
+      <pattern id="sketch">
+        <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+          fill: burlywood,
+          background: darkred,
+          stroke: none,
+          hachureAngle: -60,
+          hachureGap: 8,
+          fillWeight: 2,
+          roughness: 3.2
+        )" />
+      </pattern>
     </contig-us>
-    <div style="position:relative;width:100%;">
-      <contig-us style="display:block;width:100%;"></contig-us>
-      <div style="position:absolute;bottom:0;right:0;">pizzaface</div>
-    </div>
   </div>
   <script type="module">
+    const log = console.log; // DEBUGG
+
+    import rough from "./rough.ems.js";
+    globalThis.rough = rough;
+    import "./pattern-master.js";
+    import "./contig-us.js";
+
     const mapp = document.getElementById('mapperoo');
 
     const patternSet = {};
     const populationSet = {};
     const chloroxSet = {};
     const electionSet = {};
+    const fullNameSet = {};
 
     let index = 0;
     mapp.forEachState(state => {
@@ -106,9 +108,11 @@
       const val = 30 + Math.round(Math.random() * 30);
       chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
       electionSet[state.id] = ['orange', 'purple'][(index++)%2];
+      fullNameSet[state.id] = state.name;//.replace(' ',"\n");
     });
 
-    // mapp.set('population', populationSet);
+    mapp.set('fullname', fullNameSet);
+    mapp.set('population', populationSet);
     // mapp.set('fill', chloroxSet);
     mapp.set('fill', electionSet);
 

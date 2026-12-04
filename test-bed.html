@@ -65,6 +65,12 @@
           drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
     }
 
+    [data-contig-us-shape="DC"] {
+      transform: scale(1.2);
+      fill-opacity: 0.9;
+      vector-effect: non-scaling-stroke;
+    }
+
     #mappertwo [data-contig-us]:hover {
       fill: url(#sketch-scribble);
     }
@@ -77,16 +83,19 @@
 
 :root {
   /* --neon-hue: 22; */
-  --neon-hue: 280; 
+  --neon-hue: 22; 
 }
 
 .neon {
   font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
   font-size: 4rem;
-  color: hsl(var(--neon-hue), 80%, 94%); /* near-white core */
+  font-weight: lighter;
+  color: hsl(var(--neon-hue), 80%, 84%); /* near-white core */
+
+  -webkit-text-stroke: 2px hsla(var(--neon-hue), 80%, 20%, 0.2);
 
   text-shadow:
-  0 0 2px  hsl(var(--neon-hue), 90%, 92%),
+  0 0 4px  hsl(var(--neon-hue), 90%, 92%),
   0 0 6px  hsl(var(--neon-hue), 100%, 70%),
   0 0 14px hsl(var(--neon-hue), 100%, 58%),
   0 0 28px hsl(var(--neon-hue), 100%, 48%),
@@ -140,13 +149,13 @@
 
    <div style="position:relative;width:100%;">
     <contig-us id="mapperoo" 
+      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ"
       us-border="5px purple" 
-      us-title="MY UNITED STATES" 
+      dc-star
       x-no-abbreviations 
       x-no-events
-      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ"
     >
-      <pattern id="plaid" fill="pat(love, 3, 45%, #606, #111)" />
+      <pattern id="plaid" fill="pat(plaid, 8, 100%, #606, #111)" />
       <pattern id="imageFill" fill="img(building0.png, 0.4)" />
       <pattern>
         <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
@@ -170,19 +179,26 @@
       pizzaface
     </div>
    </div>
-    <contig-us id="mappertwo" no-captions style="fill:burlywood;display:linline-block;width:300px;"></contig-us>
+    <contig-us id="mappertwo"
+     no-abbreviations
+     dc-star 
+     viewbox="520 140 200 100"
+     style="
+      border: 1px solid #eee;
+      fill:burlywood;
+      display:inline-block;
+      width:300px;
+     "></contig-us>
     <div id="mp2_title" style="
+      padding: 5px;
       display:inline-block;
       width: 200px;
       height: 100px;
       vertical-align: middle;
-      font-size: 12px;
-      color: #606;
-    "></div>
+      font-size: 20px;
+    " class="neon"></div>
   </div>
-  <div class="neon">
-    Thease are the times.
-  </div>
+
   <script type="module">
     const mapp = document.getElementById('mapperoo');
 
@@ -206,6 +222,10 @@
     });
 
     // mapp.set('population', populationSet);
+
+    mapp.DC.group.addEventListener('contig-us-click', e => {
+      mapp.DC.group.remove();
+    });
 
     mapp.TX.group.addEventListener('contig-us-click', e => {
       mapp.set('fill', patternSet);
@@ -247,8 +267,8 @@
     });
 
     setTimeout(e => {
-      // mapp.set('ID', { US: null });
-    }, 6000);
+      mapp.set('ID', { US: null });
+    }, 2000);
 
     mapp.IN.group.addEventListener('contig-us-leave', e => {
       log('adios indiana');

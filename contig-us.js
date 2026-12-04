@@ -39,7 +39,7 @@ const stateData = `
   NC,North Carolina,588,242,545 226 79 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -14 -19 -14 0 -3 -4 -17 0 -3 4 -13 0|
   WV,West Virginia,564,196,542 198 22 -20 4 -16 0 12 13 0 0 10 19 -6 5 5 -3 3 -5 -5 -18.5 21 0 -5 -15 20 -12 0|
   VA,Virginia,590,212,535 226 14 -14 2.5 5 12 0 15 -20 0 5 18.5 -21 5 5 3 -3 9 9 -5 5 10 10 -7 7 12 12|
-  DC,Columbia,632,220,608 180 9 9 -9 9 -9 -9|
+  DC,Columbia,636,220,608 180 9 9 -9 9 -9 -9|
   MD,Maryland,653,208,581 174 50 0 0 19 18 0 -15 15 -9 -9 0 -13 -1 1 0 10 -15 0 5 -5 -14 -14 -19 6|
   DE,Delaware,659,192,631 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0|
   OH,Ohio,540,170,515 143 17 0 14 7 22 -20 0 32 -4 16 -22 20 -27 -8|
@@ -55,6 +55,11 @@ const stateData = `
   AK,Alaska,86,334,70 290 40 20 -1 57 9 9 2 -2 10 10 -4 4 -20 -20 -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 20 -20 12 0 -4 -4 -20 0 -8 -8 10 -10 16 8 4 -4 -16 -8|
   HI,Hawai'i,208,360,230 350 16 16 -16 16 -4 -4 4 -4 -8 -8 8 -8 z m -14 -8 h 8 v 8 h -8 z m -14 -6 h 6 v 6 h -6 z m -14 -4 h 6 v 6 h -6
 `
+// const stateData = ` 
+//  WA,Washington,70,45,40 15 73 0 0 55 -68 6 -16 -6 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
+//  OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
+//  CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
+//  ... all the rest of the states ...`
   .split("|")
   .map((line) => line.trim())
   .filter(Boolean)
@@ -95,7 +100,10 @@ class State {
       g: {
         [`data-${tagName}-group`]: id,
         [`data-${tagName}`]: id,
-        style: `transform-origin: ${x}px ${y}px;`,
+        style: `
+          transform-box: fill-box;
+          transform-origin: center;
+        `,
       },
     });
 
@@ -104,7 +112,10 @@ class State {
         [`data-${tagName}-shape`]: id,
         // d: `M${d}Z`, // for asbolute paths
         d: `m${d}z`, // for relative paths
-        style: `transform-origin: ${x}px ${y}px;`,
+        style: `
+          transform-box: fill-box;
+          transform-origin: center;
+        `,
       },
     });
 
@@ -117,9 +128,11 @@ class State {
         width: 10,
         height: 10,
         style: `
-            overflow: visible;
-            user-select: none;
-          `,
+          overflow: visible;
+          user-select: none;
+          transform-box: fill-box;
+          transform-origin: center;
+        `,
       },
     });
 
@@ -134,6 +147,8 @@ class State {
           overflow: visible;
           width: 10px;
           height: 10px;
+          transform-box: fill-box;
+          transform-origin: center;
         `,
       },
     });
@@ -141,6 +156,7 @@ class State {
     this.fob.append(this.caption);
     this.group.append(this.shape, this.fob);
   }
+
   getCaption(capName) {
     return this.caps[capName]?.textContent;
   }
@@ -176,7 +192,7 @@ class ContigUS extends HTMLElement {
 
     this.#svg = makeTag({
       svg: {
-        viewBox: "0 0 760 400",
+        viewBox: this.getAttribute("viewBox") || "0 0 760 400",
         preserveAspectRatio: "xMidYMid meet",
       },
     });
@@ -217,11 +233,11 @@ class ContigUS extends HTMLElement {
 
     this.showStates(this.getAttribute("show-states"));
 
-    if (this.hasAttribute("us-title")) {
-      const title = this.getAttribute("us-title") ?? "";
-      this.set("ID", { US: title });
-      this.US.caption.setAttribute(`data-${tagName}-title`, "US");
-      this.#svg.append(this.US.fob);
+    if (this.hasAttribute("dc-star")) {
+      this.DC.shape.setAttribute(
+        "d",
+        `M608 189 m 0 -10 2.25 7 7.26 0 -5.8 4.3 2.25 7 -5.8 -4.3 -5.8 4.3 2.25 -7 -5.8 -4.3 7.2 0z`,
+      );
     }
 
     if (!this.hasAttribute("no-abbreviations")) {
@@ -303,7 +319,7 @@ class ContigUS extends HTMLElement {
                       style: `
                         transform-origin:${s.x}px ${s.y}px;
                         text-align:center;
-                        white-space:nowrap;
+                        white-space:pre;
                         font-size:var(--${tagName}-${key}-size, inherit);
                         color:var(--${tagName}-${key}-color, inherit)`,
                     },
