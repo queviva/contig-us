@@ -6,54 +6,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contig~US</title>
   <style>
+    body {
+      background-color: #333;
+    }
+
+    #page {
+      background-color: #333;
+      width: 100%;
+      max-width: 700px;
+    }
+
     @scope (#mapperoo) {
-      border: 1px solid black;
-      --trans-dur: 400ms;
+      --trans-dur: 300ms;
+      --trans-dur-off: 300ms;
+      --cubic-bez: cubic-bezier(0.1, 0.6, 0.6, 2);
       display: inline-block;
       width: 100%;
+      border: 2px solid #111;
+      --neon-hue: 0;
+      --neon-color: hsla(var(--neon-hue), 100%, 70%);
+
       font-size: 10px;
-      color: black;
-      fill: grey;
+      color: white;
+      fill: #555;
       stroke: white;
       stroke-width: 1px;
-      --contig-us-population-color: white;
-      --contig-us-population-size: 0.5em;
+      pointer-events: all;
+
+      foreignObject:has([data-contig-us-placement]) {
+        pointer-events: none;
+      }
 
       [data-contig-us-group] {
         color: inherit;
+        /* opacity: 0.3; */
         transform: scale(1);
-        transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
+        transition: all var(--trans-dur-off) ease-out;
 
         &:hover {
-          color: white;
           fill: url(#pattern);
-          stroke: white;
-          transform: scale(1.1);
-          transition: all var(--trans-dur), transform var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
+          transform: scale(1.0);
+          transition: all var(--trans-dur), transform var(--trans-dur) var(--cubic-bez);
+        }
 
-          &[data-contig-us-group="AZ"] {
-            fill: url(#image);
-            stroke: #303;
-          }
+        [data-contig-us-shape="XXX_DC"] {
+          fill-opacity: 1;
+          fill: white;
+          /* translate: 2px 3px; */
+          scale: 1.2;
+          vector-effect: non-scaling-stroke;
+          transition: all var(--trans-dur) ease-out;
 
-          &[data-contig-us-group="CO"] {
-            fill: url(#sketch-scribble);
-            stroke: #030;
-          }
-
-          &[data-contig-us-group="NM"] {
-            fill: #a00;
-            stroke: #600;
-          }
-
-          &[data-contig-us-group="DE"],
-          &[data-contig-us-group="MD"],
-          &[data-contig-us-group="HI"],
-          &[data-contig-us-group="DC"] {
-            color: black;
-            --contig-us-population-color: black;
+          &:hover {
+            scale: 2.2;
+            transition: all var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
           }
         }
+
       }
     }
   </style>
@@ -62,12 +71,13 @@
 <body>
   <div id="page">
     <contig-us id="mapperoo" 
+     x-show-states="PA NJ DE DC MD WV VA OH" 
+     x-view-box="500 150 200 100" 
+     x-us-border
+     us-border="3px red"
+     x-no-abbreviations 
      dc-star
-     us-border="4px #322 #322"
-     x-show-states="AR KS AK HI CA NY FL IL TX MT AZ" 
-     x-no-abbreviations
-     x-no-events
-    >
+     x-no-events>
       <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)" />
       <pattern id="image" fill="img(building0.png, 0.4)" />
       <pattern id="sketch">
@@ -102,23 +112,24 @@
     let index = 0;
     mapp.forEachState(state => {
       const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
-      patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90})`;
+      const pat = (Math.random() * 3);
+      // patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90}deg)`;
+      // patternSet[state.id] = `pat(dots, 5, ${0.2 + pat}, purple, grey)`;
+      patternSet[state.id] = `pat(cross, 5, ${0.2 + pat}, purple, grey)`;
+
       const pop = (Math.random() * 50).toFixed(1);
       populationSet[state.id] = pop + 'mil';
       const val = 30 + Math.round(Math.random() * 30);
       chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
-      electionSet[state.id] = ['orange', 'purple'][(index++)%2];
-      fullNameSet[state.id] = state.name;//.replace(' ',"\n");
+      electionSet[state.id] = ['orange', 'purple'][(index++) % 2];
+      fullNameSet[state.id] = state.name.replace(' ', "\n");
     });
 
-    mapp.set('fullname', fullNameSet);
-    mapp.set('population', populationSet);
+    // mapp.set('fullname', fullNameSet);
+    // mapp.set('population', populationSet);
     // mapp.set('fill', chloroxSet);
-    mapp.set('fill', electionSet);
-
-    setTimeout(e => {
-      mapp.set('ID', { US: null });
-    }, 5000);
+    // mapp.set('fill', electionSet);
+    // mapp.set('fill', patternSet);
   </script>
 </body>
 

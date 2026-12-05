@@ -3,7 +3,18 @@ const log = console.log; // debugger
 const svgNS = "http://www.w3.org/2000/svg";
 
 const svgDefsMap = new WeakMap();
-const fillCache = new Map();
+const fillCaches = new WeakMap();
+
+const getFillCache = (doc) => {
+  let cache = fillCaches.get(doc);
+
+  if (!cache) {
+    cache = new Map();
+    fillCaches.set(doc, cache);
+  }
+
+  return cache;
+};
 
 const allDs = {
   dots: "M1 .5a.5 .5 0 1 0 0.01 0Z",
@@ -143,6 +154,8 @@ const handleFill = (obj) => {
   const defs = svg ? svgDefsMap.get(svg) : null;
 
   if (!/^(?:sketch|pat|ima?g)\w*\(/i.test(fill) || !defs) return;
+
+  const fillCache = getFillCache(obj.ownerDocument);
 
   if (fillCache.has(fill)) {
     obj.setAttribute("fill", `url(#${fillCache.get(fill)})`);

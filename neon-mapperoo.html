@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contig~US</title>
+  <style>
+    body {
+      background-color: #333;
+    }
+
+    #page {
+      background-color: #333;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    @scope (#mapperoo) {
+      --trans-dur: 200ms;
+      --trans-dur-off: 2000ms;
+      display: inline-block;
+      width: 100%;
+      --neon-hue: 22;
+      --neon-color: hsla(var(--neon-hue), 100%, 70%);
+
+      font-size: 10px;
+      color: black;
+      fill: var(--neon-color);
+      pointer-events: all;
+
+      foreignObject:has([data-contig-us-placement]) {
+        pointer-events: none;
+      }
+
+      [data-contig-us-group] {
+        color: inherit;
+        fill: var(--neon-color);
+        fill-opacity: 0;
+        stroke: #eee;
+        stroke-opacity: 0.1;
+        stroke-width: 1px;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        transform: scale(1);
+        transition: all var(--trans-dur-off) ease-out;
+
+        [data-contig-us-shape] {
+          filter: blur(0.3px);
+        }
+
+        [data-contig-us-under] {
+          stroke: #000;
+          stroke-width: 3px;
+          stroke-opacity: 0.5;
+          transition: all var(--trans-dur-off) ease-out;
+        }
+
+        &:hover {
+          /* fill-opacity: 1; */
+          stroke: #fff;
+          stroke-opacity: 1;
+          transform: scale(1.0);
+          transition: all var(--trans-dur) ease-in;
+          filter: blur(0.75px);
+
+          [data-contig-us-under] {
+            stroke: var(--neon-color);
+            stroke-width: 4px;
+            stroke-opacity: 1;
+            filter: blur(0.5px) drop-shadow(0 0 8px var(--neon-color));
+            transition-duration: 800ms;
+          }
+
+        }
+
+        [data-contig-us-shape="DC"] {
+          fill-opacity: 1;
+          stroke: none;
+          stroke-linejoin: miter;
+          stroke-linecap: miter;
+          translate: 2px 3px;
+          scale: 1.2;
+          vector-effect: non-scaling-stroke;
+          transition: all var(--trans-dur), transform var(--trans-dur) ease-out;
+          filter: none;
+
+          &:hover {
+            scale: 2.2;
+            filter: none;
+            transition: all var(--trans-dur), scale var(--trans-dur) cubic-bezier(0.1, 0.6, 0.6, 2);
+          }
+        }
+
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="page">
+    <contig-us id="mapperoo" x-show-states="PA NJ DE DC MD WV VA OH" x-view-box="500 150 200 100" us-border
+      x-us-border="4px #322 #322" no-abbreviations dc-star x-no-events>
+      <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)" />
+      <pattern id="image" fill="img(building0.png, 0.4)" />
+      <pattern id="sketch">
+        <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+          fill: burlywood,
+          background: darkred,
+          stroke: none,
+          hachureAngle: -60,
+          hachureGap: 8,
+          fillWeight: 2,
+          roughness: 3.2
+        )" />
+      </pattern>
+    </contig-us>
+  </div>
+  <script id="spark-script" type="module">
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function triggerSparks(svg, x, y) {
+      const rays = [
+        [-18, -13], [15, -19], [-22, 2], [20, 11],
+        [2, -24], [-9, 20], [24, -6], [-23, -9],
+      ];
+
+      const group = document.createElementNS(SVG_NS, "g");
+      group.setAttribute("transform", `translate(${x} ${y})`);
+      group.setAttribute("fill", "none");
+      // group.setAttribute("stroke", "var(--neon-color)");
+      group.setAttribute("stroke", "#fff");
+      group.setAttribute("stroke-width", "0.5");
+      group.setAttribute("stroke-linecap", "round");
+      svg.append(group);
+
+      rays.forEach(([dx, dy], i) => {
+        const spark = document.createElementNS(SVG_NS, "path");
+        spark.setAttribute("d", `M0 0 L${dx * 0.35} ${dy * 0.35}`);
+        group.append(spark);
+
+        const move = document.createElementNS(SVG_NS, "animateTransform");
+        move.setAttribute("attributeName", "transform");
+        move.setAttribute("type", "translate");
+        move.setAttribute("from", "0 0");
+        move.setAttribute("to", `${dx} ${dy}`);
+        move.setAttribute("dur", "250ms");
+        move.setAttribute("begin", `${i * 18}ms`);
+        move.setAttribute("fill", "freeze");
+        spark.append(move);
+
+        const fade = document.createElementNS(SVG_NS, "animate");
+        fade.setAttribute("attributeName", "opacity");
+        fade.setAttribute("values", "1;0");
+        fade.setAttribute("dur", "350ms");
+        fade.setAttribute("begin", `${i * 18}ms`);
+        fade.setAttribute("fill", "freeze");
+        spark.append(fade);
+
+        move.beginElement();
+        fade.beginElement();
+      });
+
+      setTimeout(() => group.remove(), 500);
+      return group;
+    }
+
+    const mapp = document.getElementById('mapperoo');
+    mapp.addEventListener("contig-us-click", (e) => {
+      const d = e.detail.shape.getAttribute("d")
+      const firstSpace = d.indexOf(" ");
+      const secondSpace = d.indexOf(" ", firstSpace + 1);
+      let result = secondSpace === -1 ? d : d.slice(0, secondSpace);
+      result = result.replace(/[^\d]/,"").split(' ').map((v) => parseFloat(v))
+      // console.log(e.detail.group, e.detail.x, e.detail.y,);
+      triggerSparks(e.detail.group, result[0], result[1]);
+    });
+  </script>
+  <script id="time-loop-script" type="module">
+    /*
+    const mapp = document.getElementById('mapperoo');
+    let hue = 0;
+    setInterval(() => {
+      hue = (hue + 62) % 360;
+      mapp.style.setProperty("--neon-hue", `${hue}deg`);
+    }, 3000);
+    */
+  </script>
+  <script type="module">
+    const log = console.log; // DEBUGG
+
+    import rough from "./rough.ems.js";
+    globalThis.rough = rough;
+    import "./pattern-master.js";
+    import "./contig-us.js";
+
+    const mapp = document.getElementById('mapperoo');
+
+    mapp.forEachState((state) => {
+      const under = state.shape.cloneNode(false);
+      under.setAttribute("data-contig-us-under", state.id);
+      state.group.prepend(under);
+    });
+    mapp.DC.group.children[0].remove();
+
+    const patternSet = {};
+    const populationSet = {};
+    const chloroxSet = {};
+    const electionSet = {};
+    const fullNameSet = {};
+
+    let index = 0;
+    mapp.forEachState(state => {
+      const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
+      const pat = (Math.random() * 3);
+      // patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90}deg)`;
+      // patternSet[state.id] = `pat(dots, 5, ${0.2 + pat}, purple, grey)`;
+      patternSet[state.id] = `pat(cross, 5, ${0.2 + pat}, purple, grey)`;
+
+      const pop = (Math.random() * 50).toFixed(1);
+      populationSet[state.id] = pop + 'mil';
+      const val = 30 + Math.round(Math.random() * 30);
+      chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
+      electionSet[state.id] = ['orange', 'purple'][(index++) % 2];
+      fullNameSet[state.id] = state.name.replace(' ', "\n");
+    });
+
+    // mapp.set('fullname', fullNameSet);
+    // mapp.set('population', populationSet);
+    // mapp.set('fill', chloroxSet);
+    // mapp.set('fill', electionSet);
+    // mapp.set('fill', patternSet);
+  </script>
+</body>
+
+</html>
