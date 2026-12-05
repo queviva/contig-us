@@ -5,62 +5,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contig~US</title>
-  <style>
+  <style id="page_styles">
     body {
-      background-color: #333;
+      --main-color: #eee;
+      --back-color: #333;
+      --cool-color: #909;
+      padding: 0;
+      margin: 0;
+      background-color: var(--back-color);
     }
 
     #page {
-      background-color: #333;
+      margin: auto;
+      padding-bottom: 100px;
       width: 100%;
       max-width: 700px;
+      background-color: var(-back-color);
+      color: var(--main-color);
+
+      >div {
+        padding: 5px;
+        padding-top: 25px;
+      }
+
+      a,
+      a:active,
+      a:visited {
+        color: var(--main-color);
+      }
+
+      pre {
+        font-family: monospace;
+        background-color: #111;
+      }
+
+      li {
+        list-style-type: circle; 
+        color: var(--cool-color);
+        font-style: italic;
+        font-weight: bold;
+        margin-bottom: 0.5lh;
+      }
+
+      li::marker{
+        color: var(--main-color);
+      }
     }
 
+    #page:has(#smaller_states_span:hover) #mapperoo :is([data-contig-us-group="DC"],
+      [data-contig-us-group="HI"],
+      [data-contig-us-group="MD"],
+      [data-contig-us-group="DE"],
+      [data-contig-us-group="NJ"],
+      [data-contig-us-group="CT"],
+      [data-contig-us-group="RI"]) {
+      fill: var(--cool-color);
+      transition: fill var(--trans-dur) var(--cubic-bez);
+    }
+  </style>
+  <style id="mapperoo_styles">
     @scope (#mapperoo) {
-      --trans-dur: 300ms;
-      --trans-dur-off: 300ms;
+      --trans-dur: 500ms;
       --cubic-bez: cubic-bezier(0.1, 0.6, 0.6, 2);
       display: inline-block;
       width: 100%;
-      border: 2px solid #111;
-      --neon-hue: 0;
-      --neon-color: hsla(var(--neon-hue), 100%, 70%);
+      /* pointer-events: all; */
 
+      -webkit-text-stroke: 0.1px #909;
       font-size: 10px;
-      color: white;
-      fill: #555;
-      stroke: white;
+      color: #eee;
+      fill: #333;
+      stroke: #eee;
       stroke-width: 1px;
-      pointer-events: all;
+
+      svg {
+        filter: drop-shadow(0 0 4px var(--cool-color))
+      }
 
       foreignObject:has([data-contig-us-placement]) {
         pointer-events: none;
       }
 
       [data-contig-us-group] {
-        color: inherit;
-        /* opacity: 0.3; */
-        transform: scale(1);
-        transition: all var(--trans-dur-off) ease-out;
+        scale: 1;
+        transition: fill var(--trans-dur) ease-out, scale var(--trans-dur) ease-out;
 
         &:hover {
-          fill: url(#pattern);
-          transform: scale(1.0);
-          transition: all var(--trans-dur), transform var(--trans-dur) var(--cubic-bez);
-        }
-
-        [data-contig-us-shape="XXX_DC"] {
-          fill-opacity: 1;
-          fill: white;
-          /* translate: 2px 3px; */
-          scale: 1.2;
-          vector-effect: non-scaling-stroke;
-          transition: all var(--trans-dur) ease-out;
-
-          &:hover {
-            scale: 2.2;
-            transition: all var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
-          }
+          fill: var(--cool-color);
+          scale: 1.1;
+          transition: fill var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
         }
 
       }
@@ -71,13 +104,12 @@
 <body>
   <div id="page">
     <contig-us id="mapperoo" 
-     x-show-states="PA NJ DE DC MD WV VA OH" 
-     x-view-box="500 150 200 100" 
-     x-us-border
-     us-border="3px red"
-     x-no-abbreviations 
-     dc-star
-     x-no-events>
+      x-show-states="PA NJ DE DC MD WV VA OH" 
+      x-view-box="500 150 200 100"
+      x-us-border="4px purple" 
+      dc-star 
+      x-no-abbreviations 
+      x-no-events>
       <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)" />
       <pattern id="image" fill="img(building0.png, 0.4)" />
       <pattern id="sketch">
@@ -92,6 +124,126 @@
         )" />
       </pattern>
     </contig-us>
+    <div logo style="text-align:center;width:100%;font-size:1.5em;font-weight:bold;">
+      &lt;contig-us&gt;&lt;/contig-us&gt;
+    </div>
+    <div intro>
+      <i>Contig-US</i> creates an interactive svg map
+      of US States,
+      optimized to present statistics, while
+      making
+      <span id="smaller_states_span" style="font-weight:bold">
+        smaller states
+      </span>
+      more easily viewed
+      and useful.
+    </div>
+    <div custom-tag>
+      use <a href="contig-us.js">contig-us.js</a>
+      as a <b>module</b>, in a tag, or imported
+      <pre>
+
+        &lt;script type="module" src="contig-us.js"&gt;&lt;/script&gt;
+        // ...or
+        import "./contig-us.js";
+      </pre>
+      avoid any namespace conflicts by completely
+      changing the tag's name if you want;
+      use the query string to make it
+      <b>&lt;map-tag&gt;</b> for instance
+      <pre>
+
+        &lt;script type="module" src="contig-us.js?tag=map-tag"&gt;&lt;/script&gt;
+        // ...or
+        import "./contig-us.js?tag=map-tag";
+      </pre>
+
+      then, just use it like any other &lt;html&gt; tag
+    </div>
+    <div attr-list>
+      <i>contig-us</i> has several,
+      all completely optional, attributes
+      <pre>
+
+        &lt;contig-us
+         show-states="..."
+         view-box="..."
+         us-border="..."
+         dc-star
+         no-abbreviations
+         no-events
+        &gt;&lt;/contig-us&gt;
+      </pre>
+      
+    </div>
+    <div show-states>
+      <li>show-states</li>
+      a list, by two-letter abbreviation,
+      of just the states you want displayed
+      <pre>
+        
+         show-states="PA NJ DE DC MD WV VA OH" 
+         // ...or even 
+         show-states="PA, NJ, DE, DC, MD, WV, VA, OH" 
+      </pre>
+      omitting the attribute entirely,
+      displays <i>ALL STATES</i>
+      <br><br>
+      setting the value to <i>nothing</i>,
+      displays NO STATES at all
+      <br><br>
+      <i>contig-us</i> observes ONLY this attribute;
+      changing it alters the displayed states dynamically
+    </div>
+    <div view-box>
+      <li>view-box</li>
+      if you don't want to show all the states,
+      what are the chances you also don't want
+      to show the entire map?
+      pretty good, actually;
+      so change the viewing area of the map
+      to whatever you want using 
+      the same <b>viewBox</b> rules as svg
+      [namely: x-origin, y-origin, x-distance, y-distance]
+      <pre>
+
+        view-box="500 150 200 100"
+      </pre>
+      <contig-us id="abstract"
+        show-states="PA NJ DE DC MD WV VA OH KY" 
+        view-box="500 140 200 80"
+        dc-star
+        no-events
+        no-abbreviations
+      ><pattern id="dots" fill="pat(dots, 1, grey, white)"/></contig-us>
+      <style id="abstract_styles">
+        @scope(#abstract) {
+          width: 100%;
+          fill: #ea0;
+          stroke: #eee;
+          stroke-width: 2px;
+          svg {
+            background-color: green;
+          }
+
+          [data-contig-us-group]:hover {
+            fill: url(#dots);
+          }
+        }
+      </style>
+    </div>
+    <div us-border>
+      <li>us-border</li>
+    </div>
+    <div dc-star>
+      <li>dc-star</li>
+    </div>
+    <div no-abbrs>
+      <li>no-abbreviations</li>
+    </div>
+    <div no-events>
+      <li>no-events</li>
+    </div>
   </div>
   <script type="module">
     const log = console.log; // DEBUGG
@@ -101,7 +253,15 @@
     import "./pattern-master.js";
     import "./contig-us.js";
 
-    const mapp = document.getElementById('mapperoo');
+    const mapp = document.getElementById("mapperoo");
+
+    const small = document.getElementById("smaller_states_span");
+
+    mapp.addEventListener("contig-us-click", (e) => {
+      log(e.detail.name);
+
+    });
+    mapp.DC.group.style.transformOrigin = "8px 8px"
 
     const patternSet = {};
     const populationSet = {};
@@ -109,7 +269,6 @@
     const electionSet = {};
     const fullNameSet = {};
 
-    let index = 0;
     mapp.forEachState(state => {
       const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
       const pat = (Math.random() * 3);
@@ -121,7 +280,7 @@
       populationSet[state.id] = pop + 'mil';
       const val = 30 + Math.round(Math.random() * 30);
       chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
-      electionSet[state.id] = ['orange', 'purple'][(index++) % 2];
+      electionSet[state.id] = ['orange', 'purple'][Math.round(Math.random())];
       fullNameSet[state.id] = state.name.replace(' ', "\n");
     });
 
