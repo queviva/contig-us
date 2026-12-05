@@ -2,7 +2,12 @@ const log = console.log; // !!! DEBUGG !!! //
 
 // (c) AArdvark AAronson - MCMLXXXVIII
 const stateData = `
-  US,The United States,360,190,40 15 345 0 0 -5 6 0 0 5 66 18 -34 23.5 25 0 0 0 28 -19.5 0 11 14.5 8.6 31 0 4 11.4 -11.5 0 0 6 -3 -6 -26 0 -9 27 12 -15 -10 30 0 33 12 0 3 -5 0 -42 16 -22 18.75 0 7.75 21 -11.25 15.5 3.75 3.5 9.5 -13 8.5 23 -14 19 0 0 14 7 49 -44.4 0 -17.6 14 5 18 0 0 -17 21 -19 60 0 11 -44 19 0 0 34 10 10 -36 36 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -5 -5 0 14 -42 0 -5 5 0 4 20 0 -1 1 -20 0 1 -1 -2 -2 -5 5 6 6 0 23 -14 0 -8 -8 0 14 6 6 0 0 -15 15 -9 -9 0 -14 -1 2 0 10 -15 0 0 0 10 10 -7 7 12 12 0 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -35 46 20 55 0 24 -15 0 -20 -40 0 -20 -17 -10 -17 6 0 -10 -53 0 -6 -3 -3 6 11 0 0 7 12 6 -2 4 -10 -5 -22 0 0 -5 -31 0 -45 26 0 26 -32 -17.5 -21 -34.5 -8 0 0 18.3 -33 -18.3 -18.5 -31 -22.5 0 0 6 -39 0 -42 -17 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11 0 -53 6 -70 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
+  US,The United States,360,190,40 15 345 0 0 -5 6 0 0 5 66 18 -34 23.5 25 0 0 0 28 -19.5 0 11 14.5 8.6 31 0 4 11.4 -11.5 0 0 6 -3 -6 -26 0 -9 27 12 -15 -10 30 0 33 12 0 3 -5 0 -42 16 -22 18.75 0 7.75 21 -11.25 15.5 3.75 3.5 9.5 -13 8.5 23 -14 19 0 0 14 7 49 -44.4 0 -17.6 14 5 
+  20 0 0 -17 21 -19 60 0 11 -44 19 0 0 34 10 10 -36 36 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -5 -5 0 14 -42 0 -5 5 0 4 20 0 -1 1 -20 0 1 -1 -2 -2 -5 5 
+  6 6 0 23 
+  -14 0 
+  -8 -8 0 14 6 6
+  -16 16 -9 -9 0 -14 -1 2 0 9 -16 0 10 10 -7 7 12 12 0 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -35 46 20 55 0 24 -15 0 -20 -40 0 -20 -17 -10 -17 6 0 -10 -53 0 -6 -3 -3 6 11 0 0 7 12 6 -2 4 -10 -5 -22 0 0 -5 -31 0 -45 26 0 26 -32 -17.5 -21 -34.5 -8 0 0 18.3 -33 -18.3 -18.5 -31 -22.5 0 0 6 -39 0 -42 -17 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11 0 -53 6 -70 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
   WA,Washington,70,45,40 15 73 0 0 55 -68 6 -16 -6 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
   OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
   CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
@@ -37,29 +42,27 @@ const stateData = `
   GA,Georgia,529,282,504 250 35 0 -4 5 32.5 43 -8.5 12 -10 0 0 5 -36 0|
   SC,South Carolina,564,268,535 255 7 -9 17 0 3 4 14 0 14 19 -22.5 29|
   NC,North Carolina,588,242,545 226 79 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -14 -19 -14 0 -3 -4 -17 0 -3 4 -13 0|
-  WV,West Virginia,564,196,542 198 22 -20 4 -16 0 12 13 0 0 10 19 -6 5 5 -3 3 -5 -5 -18.5 21 0 -5 -15 20 -12 0|
+  WV,West Virginia,564,196,542 198 22 -20 4 -16 1 0 0 12 12 0 0 10 19 -6 5 5 -3 3 -5 -5 -18.5 21 0 -5 -15 20 -12 0|
   VA,Virginia,590,212,535 226 14 -14 2.5 5 12 0 15 -20 0 5 18.5 -21 5 5 3 -3 9 9 -5 5 10 10 -7 7 12 12|
-  DC,Columbia,636,220,608 180 9 9 -9 9 -9 -9|
-  MD,Maryland,653,208,581 174 50 0 0 19 18 0 -15 15 -9 -9 0 -13 -1 1 0 10 -15 0 5 -5 -14 -14 -19 6|
-  DE,Delaware,659,192,631 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0|
-  OH,Ohio,540,170,515 143 17 0 14 7 22 -20 0 32 -4 16 -22 20 -27 -8|
-  PA,Pennsylvania,608,149,568 130 17 -15.5 0 9 55.5 0 13.5 13.5 -12 12 11 12 -10 12 a 6 6 0 0 0 -12 0 v 1 h -63|
-  NJ,New Jersey,656,172,642 149 12 -12 10 10 -5 5 6 6 0 23 -14 0 -8 -8 10 -12|
-  NY,New York,636,106,585 114.6 10 -9 0 -17.6 14 5 18 0 0 -17 21 -19 18 0 0 92 20 0 -1 1 -20 0 1 -1 -25.5 -25.5 -55.5 0|
-  CT,Connecticut,678,130,666 120 25 0 0 20 -20 0 -5 5 z|
-  RI,Rhode Island,701,130,691 120 16 0 6 6 0 14 -22 0|
-  MA,Massachussets,691,109,666 97 42 0 4 -4 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -11 -11 -41 0|
-  VT,Vermont,676,66,666 57 26 0 -10 40 -16 0|
-  NH,New Hampshire,696,88,692 57 16 0 0 40 -26 0|
-  ME,Maine,724,58,708 57 11 -44 19 0 0 34 10 10 -40 40|
-  AK,Alaska,86,334,70 290 40 20 -1 57 9 9 2 -2 10 10 -4 4 -20 -20 -42 0 a 60 60 0 0 1 -40 22 a 50 50 0 0 0 30 -16 l -18 -18 20 -20 12 0 -4 -4 -20 0 -8 -8 10 -10 16 8 4 -4 -16 -8|
-  HI,Hawai'i,208,360,230 350 16 16 -16 16 -4 -4 4 -4 -8 -8 8 -8 z m -14 -8 h 8 v 8 h -8 z m -14 -6 h 6 v 6 h -6 z m -14 -4 h 6 v 6 h -6
+  DC,Columbia,633,220,603 180 9 9 -9 9 -9 -9|
+  MD,Maryland,655,208,581 174 52 0 0 19 18 0 -16 16 -9 -9 0 -13 -1 1 0 9 -16 0 5 -5 -14 -14 -19 6|
+  DE,Delaware,662,192,633 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0|
+  OH,Ohio,540,170,515 143 17 0 14 7 23 -20.5 0 32 -1 0 -4 16 -22 20 -27 -8|
+  PA,Pennsylvania,608,149,569 129 16 -14.5 0 9 57.5 0 13.5 13.5 -12 12 11 12 -10 12 a 6 6 0 0 0 -12 0 v 1 h -64|
+  NJ,New Jersey,658,172,644 149 12 -12 10 10 -5 5 6 6 0 23 -14 0 -8 -8 10 -12|
+  NY,New York,638,106,585 114.6 10 -9 0 -17.6 14 5 20 0 0 -17 21 -19 18 0 0 92 20 0 -1 1 -20 0 1 -1 -25.5 -25.5 -57.5 0|
+  CT,Connecticut,680,130,668 120 25 0 0 20 -20 0 -5 5 z|
+  RI,Rhode Island,703,130,693 120 16 0 6 6 0 14 -22 0|
+  MA,Massachussets,692,109,668 97 42 0 4 -4 7 7 -6 6 15 15 6 -6 -5 -5 -4 4 4 -4 5 5 -6 6 -10 10 -11 -11 -41 0|
+  VT,Vermont,678,66,668 57 26 0 -10 40 -16 0|
+  NH,New Hampshire,698,88,694 57 16 0 0 40 -26 0|
+  ME,Maine,726,58,710 57 11 -44 19 0 0 34 10 10 -40 40|
+  AK,Alaska,86,334,70 290 40 20 -1 57 9 9 2 -2 10 10 -4 4 -20 -20 -42 0 a 50 50 0 0 1 -40 22 a 60 60 0 0 0 30 -16 l -18 -18 20 -20 12 0 -4 -4 -20 0 -8 -8 10 -10 16 8 4 -4 -16 -8|
+  HI,Hawai'i,190,360,220 350 16 16 -16 16 -4 -4 4 -4 -8 -8 8 -8 z m -14 -8 h 8 v 8 h -8 z m -14 -6 h 6 v 6 h -6 z m -14 -4 h 6 v 6 h -6
 `
-// const stateData = ` 
-//  WA,Washington,70,45,40 15 73 0 0 55 -68 6 -16 -6 -12 -41 25 0 -4 21 3.5 0 4.5 -22|
-//  OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
-//  CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
-//  ... all the rest of the states ...`
+  //  OR,Oregon,70,107,29 70 16 6 68 -6 7 7 -13 16 6 5 0 42 -90 0|
+  //  CA,California,70,220,23 140 52 0 0 50 73 67 -7 31 -38 0 0 -6 -26 -23 -11 0 0 -11 -32 -29.5 0 -14.5 -11 -11|
+  //  ... all the rest of the states ...`
   .split("|")
   .map((line) => line.trim())
   .filter(Boolean)
@@ -121,8 +124,6 @@ class State {
 
     this.fob = makeTag({
       foreignObject: {
-        // "pointer-events": "none",
-        "user-select": "none",
         x: x - 5,
         y: y - 5,
         width: 10,
@@ -139,6 +140,7 @@ class State {
     this.caption = makeTag({
       div: {
         [`data-${tagName}-caption`]: id,
+        ...(/HI|DC|DE|MD/.test(id) && { [`data-${tagName}-placement`]: "outside" }),
         style: `
           display: flex;
           flex-direction: column;
@@ -163,13 +165,13 @@ class State {
 }
 
 class ContigUS extends HTMLElement {
-  #svg;
-  #holder;
+  #controller;
   #allStates = new Map();
   #stateList;
+  #svg;
+  #holder;
   #zzTop;
   #isAppending = false;
-  #controller;
 
   static get observedAttributes() {
     return ["show-states"];
@@ -186,13 +188,22 @@ class ContigUS extends HTMLElement {
   }
 
   connectedCallback() {
-    if (this.#svg) return;
     this.#controller = new AbortController();
     const { signal } = this.#controller;
 
+    if (!this.hasAttribute("no-events")) {
+      this.addEventListener("click", this, { signal }); // Bubbles up to host element!
+      this.forEachState((state) => {
+        state.group.addEventListener("pointerenter", this, { signal });
+        state.group.addEventListener("pointerleave", this, { signal });
+      });
+    }
+
+    if (this.#svg) return;
+
     this.#svg = makeTag({
       svg: {
-        viewBox: this.getAttribute("viewBox") || "0 0 760 400",
+        viewBox: this.getAttribute("view-box") || "0 0 760 400",
         preserveAspectRatio: "xMidYMid meet",
       },
     });
@@ -209,9 +220,7 @@ class ContigUS extends HTMLElement {
 
     if (this.hasAttribute("us-border")) {
       let zindex = "prepend";
-
       const atts = { fill: "none", [`data-${tagName}-border`]: "US" };
-
       const tmp = this.getAttribute("us-border") ?? "";
 
       for (const token of tmp.split(/(?:\s*,\s*|\s+)(?![^()]*\))/).filter(Boolean)) {
@@ -236,20 +245,12 @@ class ContigUS extends HTMLElement {
     if (this.hasAttribute("dc-star")) {
       this.DC.shape.setAttribute(
         "d",
-        `M608 189 m 0 -10 2.25 7 7.26 0 -5.8 4.3 2.25 7 -5.8 -4.3 -5.8 4.3 2.25 -7 -5.8 -4.3 7.2 0z`,
+        `M603 188 m 0 -10 2.25 7 7.26 0 -5.8 4.3 2.25 7 -5.8 -4.3 -5.8 4.3 2.25 -7 -5.8 -4.3 7.2 0z`,
       );
     }
 
     if (!this.hasAttribute("no-abbreviations")) {
       this.set("ID", (s) => s.id);
-    }
-
-    if (!this.hasAttribute("no-events")) {
-      this.#svg.addEventListener("click", this, { signal });
-      this.forEachState((state) => {
-        state.group.addEventListener("pointerenter", this, { signal });
-        state.group.addEventListener("pointerleave", this, { signal });
-      });
     }
 
     this.append(this.#svg);
