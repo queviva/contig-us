@@ -37,17 +37,23 @@
       pre {
         font-family: monospace;
         background-color: #111;
+        clip-path: polygon(0 0,
+            100% 0,
+            100% calc(100% - 10px),
+            calc(100% - 10px) 100%,
+            0 100%);
+
       }
 
       li {
-        list-style-type: circle; 
+        list-style-type: circle;
         color: var(--cool-color);
         font-style: italic;
         font-weight: bold;
         margin-bottom: 0.5lh;
       }
 
-      li::marker{
+      li::marker {
         color: var(--main-color);
       }
     }
@@ -60,7 +66,7 @@
       [data-contig-us-group="CT"],
       [data-contig-us-group="RI"]) {
       fill: var(--cool-color);
-      transition: fill var(--trans-dur) var(--cubic-bez);
+      /* transition: fill var(--trans-dur) var(--cubic-bez); */
     }
   </style>
   <style id="mapperoo_styles">
@@ -92,6 +98,9 @@
 
         &:hover {
           fill: var(--cool-color);
+          /* fill: url(#pattern); */
+          /* fill: url(#image); */
+          /* fill: url(#sketch-scribble); */
           scale: 1.1;
           transition: fill var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
         }
@@ -103,15 +112,9 @@
 
 <body>
   <div id="page">
-    <contig-us id="mapperoo" 
-      x-show-states="PA NJ DE DC MD WV VA OH" 
-      x-view-box="500 150 200 100"
-      x-us-border="4px purple" 
-      dc-star 
-      x-no-abbreviations 
-      x-no-events>
-      <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)" />
-      <pattern id="image" fill="img(building0.png, 0.4)" />
+    <contig-us id="mapperoo" dc-star>
+      <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)"></pattern>
+      <pattern id="image" fill="img(building0.png, 0.4)"></pattern>
       <pattern id="sketch">
         <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
           fill: burlywood,
@@ -125,10 +128,10 @@
       </pattern>
     </contig-us>
     <div logo style="text-align:center;width:100%;font-size:1.5em;font-weight:bold;">
-      &lt;contig-us&gt;&lt;/contig-us&gt;
+      &lt;contig&#8209;us&gt;&lt;/contig&#8209;us&gt;
     </div>
     <div intro>
-      <i>Contig-US</i> creates an interactive svg map
+      <i>Contig&#8209;US</i> creates an interactive svg map
       of US States,
       optimized to present statistics, while
       making
@@ -139,29 +142,31 @@
       and useful.
     </div>
     <div custom-tag>
-      use <a href="contig-us.js">contig-us.js</a>
+      use <a href="contig-us.js">contig&#8209;us.js</a>
       as a <b>module</b>, in a tag, or imported
       <pre>
 
         &lt;script type="module" src="contig-us.js"&gt;&lt;/script&gt;
         // ...or
+
         import "./contig-us.js";
       </pre>
       avoid any namespace conflicts by completely
       changing the tag's name if you want;
       use the query string to make it
-      <b>&lt;map-tag&gt;</b> for instance
+      <b>&lt;map&#8209;tag&gt;</b> for instance
       <pre>
 
         &lt;script type="module" src="contig-us.js?tag=map-tag"&gt;&lt;/script&gt;
         // ...or
+
         import "./contig-us.js?tag=map-tag";
       </pre>
 
       then, just use it like any other &lt;html&gt; tag
     </div>
     <div attr-list>
-      <i>contig-us</i> has several,
+      <i>contig&#8209;us</i> has several,
       all completely optional, attributes
       <pre>
 
@@ -174,16 +179,17 @@
          no-events
         &gt;&lt;/contig-us&gt;
       </pre>
-      
+
     </div>
     <div show-states>
-      <li>show-states</li>
+      <li>show&#8209;states</li>
       a list, by two-letter abbreviation,
       of just the states you want displayed
       <pre>
-        
+
          show-states="PA NJ DE DC MD WV VA OH" 
          // ...or even 
+
          show-states="PA, NJ, DE, DC, MD, WV, VA, OH" 
       </pre>
       omitting the attribute entirely,
@@ -192,38 +198,40 @@
       setting the value to <i>nothing</i>,
       displays NO STATES at all
       <br><br>
-      <i>contig-us</i> observes ONLY this attribute;
+      <i>contig&#8209;us</i> observes ONLY this attribute;
       changing it alters the displayed states dynamically
     </div>
     <div view-box>
-      <li>view-box</li>
+      <li>view&#8209;box</li>
       if you don't want to show all the states,
       what are the chances you also don't want
       to show the entire map?
       pretty good, actually;
-      so change the viewing area of the map
-      to whatever you want using 
+      so clip the viewing area of the map
+      to whatever you want, using
       the same <b>viewBox</b> rules as svg
-      [namely: x-origin, y-origin, x-distance, y-distance]
+      [namely: x&#8209;origin, y&#8209;origin, x&#8209;distance, y&#8209;distance]
       <pre>
 
-        view-box="500 150 200 100"
+         view-box="500 150 200 100"
       </pre>
-      <contig-us id="abstract"
-        show-states="PA NJ DE DC MD WV VA OH KY" 
-        view-box="500 140 200 80"
-        dc-star
-        no-events
-        no-abbreviations
-      ><pattern id="dots" fill="pat(dots, 1, grey, white)"/></contig-us>
+      <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH KY" view-box="500 150 200 75" dc-star no-events
+        no-abbreviations>
+        <pattern id="dots" fill="pat(dots, 1, #333, #eee)"></pattern>
+      </contig-us>
       <style id="abstract_styles">
         @scope(#abstract) {
           width: 100%;
           fill: #ea0;
           stroke: #eee;
-          stroke-width: 2px;
+          stroke-width: 1.5px;
+
           svg {
             background-color: green;
+          }
+
+          [data-contig-us-shape="DC"] {
+            fill: var(--main-color);
           }
 
           [data-contig-us-group]:hover {
@@ -233,17 +241,184 @@
       </style>
     </div>
     <div us-border>
-      <li>us-border</li>
+      <li>us&#8209;border</li>
+      in the event you want to include
+      a full border of the entire lower forty-eight,
+      <i>contig&#8209;us</i> provides an attribute for
+      just such an emergency
+      <pre>
+
+         us-border
+         // ...or
+
+         us-border="
+          stroke-width,
+          stroke-color,
+          fill-color,
+          top|bottom
+         "
+      </pre>
+      with no value specified in the attribute,
+      css rules can style the border by referring
+      to its data-attribute:
+      <pre>
+
+      [data-contig-us-border] { ... }
+      // ...or
+
+      [data-tag-name-border] { ... }
+      // for custom tag names
+      </pre>
+      otherwise, any valid, css supported, values
+      in the attribute will set the border's
+      stroke-width, stroke color, then a fill color
+      if you want the entire area filled
+      <br><br>
+      because svg does not respond to z&#8209;index,
+      including <b>top</b> in the us&#8209;border attribute
+      will place the border on top of any states,
+      in the render order
+      <contig-us id="us_border_only" show-states us-border="1px #111" dc-star no-abbreviations no-events>
+        <pattern id="love" fill="pat(plaid, 10, pink)" />
+      </contig-us>
+      <style id="us_border_only_styles">
+        @scope(#us_border_only) {
+          display: inline-block;
+          width: 20%;
+          vertical-align: middle;
+
+          [data-contig-us-border] {
+            fill: url(#love);
+          }
+
+          [data-contig-us="DC"] {
+            fill: var(--main-color);
+            scale: 5;
+            translate: 40px 40px;
+          }
+        }
+      </style>
     </div>
     <div dc-star>
-      <li>dc-star</li>
+      <li>dc&#8209;star</li>
+      by default, the district of columbia appears
+      as a diamond - if you prefer it as a star,
+      then include the <b>dc&#8209;star</b> attribute
+      [which takes no value]
+      <pre>
+
+         dc-star
+      </pre>
+
     </div>
     <div no-abbrs>
-      <li>no-abbreviations</li>
+      <li>no&#8209;abbreviations</li>
+      all states have a <b>captions area</b>;
+      by default, the state's
+      two-letter abbreviation appears in a
+      caption called "ID" which functions the
+      same way as any other caption -
+      if you do not want the state abbreviations,
+      use this option making sure to remember
+      the correct spelling of <i>abbreviations</i>
+      <pre>
+
+         no-abbreviations 
+      </pre>
+      the caption areas remain fully active;
+      this attribute simple prevents the default
+      creation of the ID caption
+      <br><br>
+      as with any caption, IDs respond to styles
+      selected by their caption's name - in this case,
+      "ID"
+      <pre>
+
+        [data-contig-us-ID] { ... }
+        // ...or 
+
+        [data-tag-name-ID] { ... }
+        // for a custom tag name
+
+        [data-contig-us-ID="HI"] { ... }
+        // for just Hawai'i
+
+        --contig-us-caption-ID-size: 12pt;
+        --contig-us-caption-ID-color: green;
+        // captions include --css-vars for size/color
+      </pre>
+
     </div>
     <div no-events>
-      <li>no-events</li>
+      <li>no&#8209;events</li>
+      the absence of z-index'ing in svg produces
+      a number of nearly intractable problems -
+      by default, <i>contig&#8209;us</i> creates event
+      handlers, then distributes custom events for
+      <ul>contig-us-click</ul>
+      <ul>contig-us-pointerenter</ul>
+      <ul>contig-us-pointerleave</ul>
+      the actual event names will be prefixed with
+      whatever actual tag name you use
+      <br><br>
+      again, by default, any state moves to the top
+      of the render order, simulating a z&#8209;index
+      move, when hovered over -
+      <i>contig&#8209;us</i> handles
+      all infinite-loop problems that arise from
+      appending an element out from under the pointer
+      <br><br>
+      <pre>
+
+         no-events 
+      </pre>
+      stops that event handling and dispatching,
+      and stops moving the states to the top
     </div>
+    <br>
+    <div patterns>
+      <div style="color:var(--cool-color);width:100%;text-align:center;">
+        &middot; expectencies &middot;
+      </div>
+      <br><br>
+      <i>contig&#8209;us</i> automatically
+      inserts any internal patterns into
+      the map's svg,
+      because it expects that you intend to use
+      <a href="pattern-master.js">pattern&#8209;master.js</a>
+      for pattern, image, or sketch filling of the
+      svg shapes
+      <pre>
+
+        &lt;contig-us&gt;
+
+          &lt;pattern id="pink_dots"
+            fill="pat(dots, 8, pink)"
+          /&gt;
+          &lt;pattern id="HI_flag"
+            fill="img(picture.png)"
+          /&gt;
+          &lt;pattern id="sketch"&gt;
+            &lt;path id="scribble"
+             viewBox="0 0 100 100" 
+             d="M0 0H100 V100 H0Z" 
+             fill="sketch(
+              hachureAngle: -60,
+              hachureGap: 8,
+              roughness: 3.2
+              ...
+             )"
+            /&gt;
+          &lt;/pattern&gt;
+
+        &lt;/contig-us&gt;
+      </pre>
+      again, this werks with <i>pattern-master.js</i>,
+      but other &lt;pattern&gt; [or any svg tags]
+      will not function in the map because of
+      namespaceURI conflicts
+    </div>
+
   </div>
   <script type="module">
     const log = console.log; // DEBUGG

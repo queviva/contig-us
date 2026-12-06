@@ -187,7 +187,7 @@ const handleNode = (n) => {
 };
 
 const processSVG = (svg) => {
-  let defs = svgDefsMap.get(svg) || svg.querySelector("defs");
+  let defs = svgDefsMap.get(svg);
 
   if (!defs) {
     defs = document.createElementNS(svgNS, "defs");

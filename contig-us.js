@@ -165,6 +165,8 @@ class ContigUS extends HTMLElement {
   #zzTop;
   #isAppending = false;
 
+  #defs;
+
   static get observedAttributes() {
     return ["show-states"];
   }
@@ -201,6 +203,7 @@ class ContigUS extends HTMLElement {
     });
 
     this.#svg.append(...this.querySelectorAll("pattern"));
+    // this.#svg.append(...this.querySelectorAll("defs"));
 
     this.#holder = makeTag({
       g: {
