@@ -60,18 +60,6 @@
         color: var(--main-color);
       }
     }
-
-    #page:has(#smaller_states_span:hover) #mapperoo :is([data-contig-us-group="DC"],
-      [data-contig-us-group="HI"],
-      [data-contig-us-group="MD"],
-      [data-contig-us-group="DE"],
-      [data-contig-us-group="NJ"],
-      [data-contig-us-group="CT"],
-      [data-contig-us-group="RI"]) {
-      fill: #eee;
-      stroke: #111;
-      transition: fill var(--trans-dur), stroke var(--trans-dur);
-    }
   </style>
   <style id="mapperoo_styles">
     @scope (#mapperoo) {
@@ -131,6 +119,18 @@
     </contig-us>
 
     <style id="menu_style">
+      #page:has(#smaller_states_span:hover) #mapperoo :is([data-contig-us-group="DC"],
+        [data-contig-us-group="HI"],
+        [data-contig-us-group="MD"],
+        [data-contig-us-group="DE"],
+        [data-contig-us-group="NJ"],
+        [data-contig-us-group="CT"],
+        [data-contig-us-group="RI"]) {
+        fill: #eee;
+        stroke: #111;
+        transition: fill var(--trans-dur), stroke var(--trans-dur);
+      }
+
       .control-panel {
         background-color: #252525;
         border: 1px solid var(--cool-color);
@@ -172,7 +172,6 @@
         background: #303030;
       }
 
-      /* Down arrow indicator using a pseudo-element so JS textContent changes don't overwrite it */
       #demo_stat::before {
         content: "";
         display: inline-block;
@@ -217,26 +216,29 @@
 
     <div class="control-panel">
       <div class="control-top">
-        <div id="demo_stat" role="button" tabindex="0">[ ... ]</div>
+        <div id="demo_stat" role="button" tabindex="0">[ select ]</div>
         <div class="state-readout">
-          <span id="demo_name"></span>
+          <span id="demo_name">
+            &lt;Contig-US&gt;
+            &lt;/Contig-US&gt;
+          </span>
           <span id="demo_info"></span>
         </div>
       </div>
-      <div id="demo_comment" class="comment-area"></div>
+      <div id="demo_comment" class="comment-area">
+
+        <i>Contig&#8209;US</i> creates an interactive svg map
+        of US States, in the LightDOM,
+        optimized to present statistics, while
+        making
+        <span id="smaller_states_span" style="font-weight:bold">
+          smaller states
+        </span>
+        more easily viewed and useful.
+
+      </div>
     </div>
 
-    <div intro>
-      <i>Contig&#8209;US</i> creates an interactive svg map
-      of US States,
-      optimized to present statistics, while
-      making
-      <span id="smaller_states_span" style="font-weight:bold">
-        smaller states
-      </span>
-      more easily viewed
-      and useful.
-    </div>
     <div custom-tag>
       use <a href="contig-us.js">contig&#8209;us.js</a>
       as a <b>module</b>, in a tag, or imported
@@ -476,11 +478,10 @@
       and stops moving the states to the top
     </div>
     <br>
+    <div expect-encies style="color:var(--cool-color);width:100%;text-align:center;">
+      &middot; expectencies &middot;
+    </div>
     <div patterns>
-      <div style="color:var(--cool-color);width:100%;text-align:center;">
-        &middot; expectencies &middot;
-      </div>
-      <br><br>
       <i>contig&#8209;us</i> automatically
       inserts any internal patterns into
       the map's svg,
@@ -513,10 +514,98 @@
 
         &lt;/contig-us&gt;
       </pre>
-      again, this werks with <i>pattern-master.js</i>,
-      but other &lt;pattern&gt; [or any svg] tags
-      will not function in the map because of
+      again, this werks <i>with pattern-master.js</i>,
+      but generally, any svg tags inserted here,
+      including &lt;pattern&gt;'s,
+      will not function in the map, because of
       namespaceURI conflicts
+    </div>
+    <div choropleth>
+      assuming you have a list of values to
+      display for each state, <i>contig-us</i>'s
+      <b>set(thing, from)</b> method
+      offers a cholor-plethora of things to
+      set from a list
+      <pre>
+
+        &lt;contig-us id="mapp"&gt;&lt;/contig-us&gt;
+
+        &lt;script type="module"&gt;
+
+          import "./contig-us.js";
+
+          const colorList = {
+            AK: "red", 
+            AL: "green", 
+            AR: "blue",
+            ...
+          };
+
+          mapp.set("fill", colorList);
+          // changes each state's fill
+          // to the listed value
+
+        &lt;/script&gt;
+
+      </pre>
+    </div>
+    <div set_thing_from>
+      <i>set(thing, from)</i> expects every common
+      operation for an svg demographic|stats map
+      <br><br>
+
+      if you provide a list of {ID:value} pairs,
+      <i>contig-us</i> assumes you want to set the
+      inidcated <b>"thing"</b> to that value, for
+      each state in the list
+      <pre>
+
+        mapp.set("stroke", {CA:"#909", NM:"#505"});
+        // puts purple outlines on these two states
+      </pre>
+
+      if, instead of a list,
+      you provide only a single value, that value
+      will be assigned to the "thing",
+      for <i>every</i> state
+      <pre>
+
+        mapp.set("fill-opacity", 0.5);
+        // all states will be slightly see-thru
+      </pre>
+
+      if the value you assign is precisely <i>null</i>,
+      that attribute will be deleted entirely
+      <pre>
+
+        mapp.set("data-bird", {
+          CA: "condor", 
+          // sets value to _condor_
+
+          FL: "",
+          // sets the value to empty-string
+
+          TX: null,
+          // REMOVES data-bird attribute entirely
+        });
+
+        mapp.set("stroke", null);
+        // similarly, removes stroke from 
+        // every state
+      </pre>
+
+      if the value is <i>a function</i>, it gets 
+      used as a callback, passing in each state 
+      as an object, and setting "thing" for that 
+      state to the returned value
+      <pre>
+
+        mapp.set("fill", (state) => {
+          const color = `hsl(${Math.random()*360, 100%, 50%})`;
+          return color;
+        });
+      </pre>
+
     </div>
   </div>
 
@@ -614,6 +703,7 @@
       }
     }
 
+    // #region faque stats
     new Stat({
       name: "home ownership",
       comment: `
@@ -735,19 +825,19 @@
     });
 
     new Stat({
-      name: "ranch dressing",
+      name: "tomato fruit",
       comment: `
         whether the state legislature officially 
-        classifies ranch dressing as a beverage
+        classifies the tomato as a fruit or vegetable
       `,
       min: 0,
       max: 1,
-      formatter: value => value > 0.5 ? "Beverage" : "Condiment",
+      formatter: value => value > 0.5 ? "Fruit" : "Vegetable",
       isBinary: true,
     });
 
     new Stat({
-      name: "unsolved mysteries",
+      name: "missing children",
       comment: `
         total number of plastic food containers
         currently separated from their matching lids
@@ -758,15 +848,14 @@
     });
 
     new Stat({
-      name: "weather complaints",
+      name: "polka dots",
       comment: `
-        weekly instances of someone saying 
-        "it's not the heat, it's the humidity"
+        diameter of average polka dot in the state
       `,
-      min: 1,
-      max: 25,
-      formatter: Stat.formatHalf,
-      units: " sighs",
+      min: 2,
+      max: 5,
+      formatter: v => v.toFixed(2),
+      units: "cm",
     });
 
     new Stat({
@@ -794,11 +883,22 @@
       units: " NshVlls/Wknd"
     });
 
+    // #endregion
+
     const mapp = document.getElementById("mapperoo");
     const demo_stat = document.getElementById("demo_stat");
     const demo_name = document.getElementById("demo_name");
     const demo_info = document.getElementById("demo_info");
     const valsList = {};
+
+    mapp.DC.group.style.transformOrigin = "8px 8px"
+
+    demo_stat.addEventListener("click", (e) => {
+      mapp.addEventListener("contig-us-enter", (e) => {
+        demo_name.textContent = e.detail.name;
+        demo_info.textContent = valsList[e.detail.id];
+      });
+    }, { once: true });
 
     demo_stat.addEventListener("click", (e) => {
 
@@ -812,13 +912,18 @@
       mapp.set("fill", (state) => {
 
         const per = Math.random();
-        const val = 10 + Math.round(per * 40);
 
         if (Stat.curStat.isBinary) {
 
           const val = per > 0.5 ? 10 : 40;
           valsList[state.id] = Stat.curStat.getValue(per);
           return `hsl(var(--cool-hue),80%,${val}%)`;
+
+
+        } else if (Stat.curStat.name == "polka dots") {
+
+          valsList[state.id] = Stat.curStat.getValue(per);
+          return `pat(dots,3,${0.25 + per * 2},#333,var(--cool-color))`;
 
         } else if (Stat.curStat.name == "is new mexico") {
 
@@ -828,13 +933,13 @@
           valsList[state.id] = Stat.curStat.getValue(val);
           return `hsl(var(--cool-hue),80%,${10 + 40 * val}%)`;
 
-        }
-        else if (Stat.curStat.name === "tennessee fallout") {
+        } else if (Stat.curStat.name === "tennessee fallout") {
 
           if (state.id === "TN") {
-            valsList.TN = "complete devastation";
+            valsList.TN = "total devastation";
             return `hsl(var(--cool-hue),80%,${60}%)`;
           }
+
           const dist = Math.hypot(state.x - mapp.TN.x, state.y - mapp.TN.y);
           const closeness = Math.max(0, 1 - dist / 400);
 
@@ -849,6 +954,7 @@
 
         } else {
 
+          const val = 10 + Math.round(per * 40);
           valsList[state.id] = Stat.curStat.getValue(per);
           return `hsl(var(--cool-hue),80%,${val}%)`;
 
@@ -858,13 +964,6 @@
 
       Stat.nextStat();
     });
-
-    mapp.addEventListener("contig-us-enter", (e) => {
-      demo_name.textContent = e.detail.name;
-      demo_info.textContent = valsList[e.detail.id];
-    });
-
-    mapp.DC.group.style.transformOrigin = "8px 8px"
 
   </script>
 </body>
