@@ -9,7 +9,9 @@
     body {
       --main-color: #eee;
       --back-color: #333;
-      --cool-color: #909;
+      --cool-hue: 280;
+      --cool-color: hsl(var(--cool-hue), 100%, 50%);
+      box-sizing: border-box;
       padding: 0;
       margin: 0;
       background-color: var(--back-color);
@@ -37,6 +39,7 @@
       pre {
         font-family: monospace;
         background-color: #111;
+        color: #999;
         clip-path: polygon(0 0,
             100% 0,
             100% calc(100% - 10px),
@@ -65,8 +68,9 @@
       [data-contig-us-group="NJ"],
       [data-contig-us-group="CT"],
       [data-contig-us-group="RI"]) {
-      fill: var(--cool-color);
-      /* transition: fill var(--trans-dur) var(--cubic-bez); */
+      fill: #eee;
+      stroke: #111;
+      transition: fill var(--trans-dur), stroke var(--trans-dur);
     }
   </style>
   <style id="mapperoo_styles">
@@ -75,9 +79,8 @@
       --cubic-bez: cubic-bezier(0.1, 0.6, 0.6, 2);
       display: inline-block;
       width: 100%;
-      /* pointer-events: all; */
 
-      -webkit-text-stroke: 0.1px #909;
+      -webkit-text-stroke: 0.2px #111;
       font-size: 10px;
       color: #eee;
       fill: #333;
@@ -94,13 +97,13 @@
 
       [data-contig-us-group] {
         scale: 1;
-        transition: fill var(--trans-dur) ease-out, scale var(--trans-dur) ease-out;
+        transition: stroke var(--trans-dur) ease-out, fill var(--trans-dur) ease-out, scale var(--trans-dur) ease-out;
 
         &:hover {
-          fill: var(--cool-color);
+          /* fill: var(--cool-color); */
           /* fill: url(#pattern); */
           /* fill: url(#image); */
-          /* fill: url(#sketch-scribble); */
+          /* fill: url(#sketch); */
           scale: 1.1;
           transition: fill var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
         }
@@ -112,24 +115,117 @@
 
 <body>
   <div id="page">
-    <contig-us id="mapperoo" dc-star>
+    <contig-us id="mapperoo" dc-star="h 80 v 80 h-80 z">
       <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)"></pattern>
-      <pattern id="image" fill="img(building0.png, 0.4)"></pattern>
-      <pattern id="sketch">
-        <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
-          fill: burlywood,
-          background: darkred,
-          stroke: none,
-          hachureAngle: -60,
-          hachureGap: 8,
-          fillWeight: 2,
-          roughness: 3.2
-        )" />
-      </pattern>
+      <pattern id="plaid" fill="pat(plaid, 8, var(--cool-color), #eee)"></pattern>
+      <pattern id="image" fill="img(building0.png, 0.5)"></pattern>
+      <pattern id="sketch" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+        fill: burlywood,
+        background: darkred,
+        stroke: none,
+        hachureAngle: -60,
+        hachureGap: 8,
+        fillWeight: 2,
+        roughness: 3.2
+      )"></pattern>
     </contig-us>
-    <div logo style="text-align:center;width:100%;font-size:1.5em;font-weight:bold;">
-      &lt;contig&#8209;us&gt;&lt;/contig&#8209;us&gt;
+
+    <style id="menu_style">
+      .control-panel {
+        background-color: #252525;
+        border: 1px solid var(--cool-color);
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        font-family: inherit;
+        color: var(--main-color);
+        user-select: none;
+      }
+
+      .control-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      #demo_stat {
+        background: #1c1c1c;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--cool-color);
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        font-size: 0.95em;
+      }
+
+      #demo_stat:hover {
+        border-color: var(--cool-color);
+        background: #303030;
+      }
+
+      /* Down arrow indicator using a pseudo-element so JS textContent changes don't overwrite it */
+      #demo_stat::before {
+        content: "";
+        display: inline-block;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid var(--cool-color);
+        margin-left: 6px;
+      }
+
+      .state-readout {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex: 1;
+        justify-content: flex-end;
+        min-width: 200px;
+      }
+
+      #demo_name {
+        font-weight: bold;
+        color: #fff;
+      }
+
+      #demo_info {
+        color: var(--cool-color);
+        font-family: monospace;
+        font-size: 1.05em;
+      }
+
+      .comment-area {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.85em;
+        color: #aaa;
+        font-style: italic;
+        min-height: 1.2em;
+      }
+    </style>
+
+    <div class="control-panel">
+      <div class="control-top">
+        <div id="demo_stat" role="button" tabindex="0">[ ... ]</div>
+        <div class="state-readout">
+          <span id="demo_name"></span>
+          <span id="demo_info"></span>
+        </div>
+      </div>
+      <div id="demo_comment" class="comment-area"></div>
     </div>
+
     <div intro>
       <i>Contig&#8209;US</i> creates an interactive svg map
       of US States,
@@ -149,7 +245,11 @@
         &lt;script type="module" src="contig-us.js"&gt;&lt;/script&gt;
         // ...or
 
-        import "./contig-us.js";
+        &lt;script type="module"&gt;
+          import "./contig-us.js";
+          ...
+        &lt;/script&gt;
+
       </pre>
       avoid any namespace conflicts by completely
       changing the tag's name if you want;
@@ -215,19 +315,19 @@
 
          view-box="500 150 200 100"
       </pre>
-      <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH KY" view-box="500 150 200 75" dc-star no-events
+      <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH IN KY" view-box="500 150 200 75" dc-star no-events
         no-abbreviations>
         <pattern id="dots" fill="pat(dots, 1, #333, #eee)"></pattern>
       </contig-us>
       <style id="abstract_styles">
         @scope(#abstract) {
           width: 100%;
-          fill: #ea0;
+          fill: var(--cool-color);
           stroke: #eee;
           stroke-width: 1.5px;
 
           svg {
-            background-color: green;
+            background-color: hsl(var(--cool-hue), 70%, 20%);
           }
 
           [data-contig-us-shape="DC"] {
@@ -279,7 +379,7 @@
       will place the border on top of any states,
       in the render order
       <contig-us id="us_border_only" show-states us-border="1px #111" dc-star no-abbreviations no-events>
-        <pattern id="love" fill="pat(plaid, 10, pink)" />
+        <pattern id="love" fill="pat(plaid, 10, var(--cool-color))" />
       </contig-us>
       <style id="us_border_only_styles">
         @scope(#us_border_only) {
@@ -355,9 +455,9 @@
       a number of nearly intractable problems -
       by default, <i>contig&#8209;us</i> creates event
       handlers, then distributes custom events for
-      <ul>contig-us-click</ul>
-      <ul>contig-us-pointerenter</ul>
-      <ul>contig-us-pointerleave</ul>
+      <ul><i>contig-us-click</i></ul>
+      <ul><i>contig-us-enter</i></ul>
+      <ul><i>contig-us-leave</i></ul>
       the actual event names will be prefixed with
       whatever actual tag name you use
       <br><br>
@@ -386,40 +486,40 @@
       the map's svg,
       because it expects that you intend to use
       <a href="pattern-master.js">pattern&#8209;master.js</a>
-      for pattern, image, or sketch filling of the
-      svg shapes
+      for pattern(), image(), or sketch() filling of the
+      svg state-shapes
       <pre>
 
         &lt;contig-us&gt;
 
           &lt;pattern id="pink_dots"
             fill="pat(dots, 8, pink)"
-          /&gt;
+          &gt;&lt;/pattern&gt;
+
           &lt;pattern id="HI_flag"
             fill="img(picture.png)"
-          /&gt;
-          &lt;pattern id="sketch"&gt;
-            &lt;path id="scribble"
-             viewBox="0 0 100 100" 
-             d="M0 0H100 V100 H0Z" 
-             fill="sketch(
+          &gt;&lt;/pattern&gt;
+
+          &lt;pattern id="sketch"
+            viewBox="0 0 100 100" 
+            d="M0 0 H100 ... Z" 
+            fill="sketch(
               hachureAngle: -60,
               hachureGap: 8,
               roughness: 3.2
               ...
-             )"
-            /&gt;
-          &lt;/pattern&gt;
+            )"
+          /&gt;&lt;/pattern&gt;
 
         &lt;/contig-us&gt;
       </pre>
       again, this werks with <i>pattern-master.js</i>,
-      but other &lt;pattern&gt; [or any svg tags]
+      but other &lt;pattern&gt; [or any svg] tags
       will not function in the map because of
       namespaceURI conflicts
     </div>
-
   </div>
+
   <script type="module">
     const log = console.log; // DEBUGG
 
@@ -428,42 +528,344 @@
     import "./pattern-master.js";
     import "./contig-us.js";
 
-    const mapp = document.getElementById("mapperoo");
+    class Stat {
+      static allStats = [];
+      static curIndex = 0;
 
-    const small = document.getElementById("smaller_states_span");
+      static get curStat() {
+        return this.allStats[this.curIndex];
+      }
 
-    mapp.addEventListener("contig-us-click", (e) => {
-      log(e.detail.name);
+      static nextStat() {
+        this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
+      }
 
+      static formatPercent = value => `${value.toFixed(1)}%`;
+
+      static formatHalf = value => {
+        const rounded = Math.round(value * 2) / 2;
+
+        return Number.isInteger(rounded)
+          ? `${rounded}`
+          : `${Math.floor(rounded)}½`;
+      };
+
+      static formatMillions = value => `${(value / 1_000_000).toFixed(2)} million`;
+
+      static formatMoney = value => new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+      }).format(value);
+
+      static formatFeetInches(value) {
+        const totalInches = Math.round(value);
+        const feet = Math.floor(totalInches / 12);
+        const inches = totalInches % 12;
+        return `${feet}'${inches}"`;
+      }
+
+      constructor({
+        name,
+        comment = "",
+        min = 0,
+        max = 100,
+        formatter = Stat.formatPercent,
+        units = "",
+        isBinary = false
+      } = {}) {
+        this.name = name;
+        this.comment = comment;
+        this.min = min;
+        this.max = max;
+        this.range = max - min;
+        this.formatter = formatter;
+        this.units = units;
+        this.isBinary = isBinary;
+
+        Stat.allStats.push(this);
+
+      }
+
+      getValue(per) {
+        const position = Math.max(0, Math.min(1, per));
+        const value = this.min + this.range * position;
+        return this.formatter(value) + this.units;
+      }
+    }
+
+    function randomHue() {
+      const ranges = [
+        { min: 345, max: 360, weight: 1.5 }, // red
+        { min: 0, max: 20, weight: 1.5 }, // red
+        { min: 20, max: 45, weight: 5 }, // orange
+        { min: 270, max: 300, weight: 3 }, // purple
+        { min: 200, max: 250, weight: 1 }, // blue, less likely
+        { min: 80, max: 160, weight: 0.2 }, // green, rare
+      ];
+
+      const totalWeight = ranges.reduce((sum, range) => sum + range.weight, 0);
+      let pick = Math.random() * totalWeight;
+
+      for (const range of ranges) {
+        pick -= range.weight;
+        if (pick < 0) {
+          return range.min + Math.random() * (range.max - range.min);
+        }
+      }
+    }
+
+    new Stat({
+      name: "home ownership",
+      comment: `
+        percent of people living in gated communitites
+      `,
+      min: 4,
+      max: 65,
     });
+
+    new Stat({
+      name: "income",
+      comment: "average annual salary per household",
+      min: 18_000,
+      max: 352_000,
+      formatter: Stat.formatMoney,
+    });
+
+    new Stat({
+      name: "pumpkin pie",
+      comment: `
+      number of whole pumpkins eaten, 
+      yearly, between the first of november
+      and the eighth of january,
+      by people over the age of five 
+      `,
+      min: 0,
+      max: 6,
+      units: " lushious pumpkins",
+      formatter: value => Math.round(value)
+
+    })
+
+    new Stat({
+      name: "age at first marriage",
+      comment: `
+      you rationalized why this stat could possibly
+      be true
+      `,
+      min: 12,
+      max: 40,
+      formatter: Stat.formatHalf,
+      units: " yrs"
+    });
+
+    new Stat({
+      name: "height of men",
+      comment: `
+        the approximate height, in feet and inches,
+        of the average, never-married, adult male
+        user of an online dating app
+      `,
+      min: 58,
+      max: 82,
+      formatter: Stat.formatFeetInches
+    });
+
+    new Stat({
+      name: "octogenarians",
+      comment: "number of people over the speed limit",
+      min: 300_000,
+      max: 2_000_000,
+      formatter: Stat.formatMillions,
+    });
+
+    new Stat({
+      name: "election results",
+      comment: `
+      locations of all your favorite echo chambres
+      `,
+      min: 0,
+      max: 1,
+      formatter: value => value > 0.5 ? "Their Team" : "Your Team",
+      isBinary: true,
+    });
+
+    new Stat({
+      name: "is new mexico",
+      min: 0,
+      max: 10,
+      comment: `
+        chances out of ten that this is
+        the state of new mexico
+      `,
+      formatter: value => `${value}/10`,
+    });
+
+    new Stat({
+      name: "h.s. diploma",
+      comment: `
+        number of people, with at least a 
+        high school diploma, who were never
+        invited to prom
+      `,
+      min: 1_000_000,
+      max: 30_000_000,
+      formatter: Stat.formatMillions,
+    });
+
+    new Stat({
+      name: "student debt",
+      comment: `
+        average lifetime expenditure on artisanal 
+        sourdough and cast-iron skillets
+      `,
+      min: 450,
+      max: 68_000,
+      formatter: Stat.formatMoney,
+    });
+
+    new Stat({
+      name: "personal space",
+      comment: `
+    minimum acceptable distance between two strangers 
+    waiting at an otherwise empty bus stop
+  `,
+      min: 24,
+      max: 144,
+      formatter: Stat.formatFeetInches,
+    });
+
+    new Stat({
+      name: "ranch dressing",
+      comment: `
+        whether the state legislature officially 
+        classifies ranch dressing as a beverage
+      `,
+      min: 0,
+      max: 1,
+      formatter: value => value > 0.5 ? "Beverage" : "Condiment",
+      isBinary: true,
+    });
+
+    new Stat({
+      name: "unsolved mysteries",
+      comment: `
+        total number of plastic food containers
+        currently separated from their matching lids
+      `,
+      min: 500_000,
+      max: 14_000_000,
+      formatter: Stat.formatMillions,
+    });
+
+    new Stat({
+      name: "weather complaints",
+      comment: `
+        weekly instances of someone saying 
+        "it's not the heat, it's the humidity"
+      `,
+      min: 1,
+      max: 25,
+      formatter: Stat.formatHalf,
+      units: " sighs",
+    });
+
+    new Stat({
+      name: "elephants/room",
+      comment: `
+        limit to number of elephants in room,
+        rounded to the nearest half elephant
+      `,
+      min: 1,
+      max: 7,
+      formatter: Stat.formatHalf,
+      units: " elephants",
+    });
+
+    new Stat({
+      name: "tennessee fallout",
+      comment: `
+        proximity exposure from 
+        the great tennessee blast,
+        measured in nashvilles per weekend
+      `,
+      min: 10,
+      max: 40,
+      formatter: value => value.toFixed(1),
+      units: " NshVlls/Wknd"
+    });
+
+    const mapp = document.getElementById("mapperoo");
+    const demo_stat = document.getElementById("demo_stat");
+    const demo_name = document.getElementById("demo_name");
+    const demo_info = document.getElementById("demo_info");
+    const valsList = {};
+
+    demo_stat.addEventListener("click", (e) => {
+
+      demo_stat.textContent = Stat.curStat.name;
+      demo_name.textContent = "";
+      demo_info.textContent = "";
+      demo_comment.textContent = Stat.curStat.comment;
+
+      document.body.style.setProperty("--cool-hue", randomHue());
+
+      mapp.set("fill", (state) => {
+
+        const per = Math.random();
+        const val = 10 + Math.round(per * 40);
+
+        if (Stat.curStat.isBinary) {
+
+          const val = per > 0.5 ? 10 : 40;
+          valsList[state.id] = Stat.curStat.getValue(per);
+          return `hsl(var(--cool-hue),80%,${val}%)`;
+
+        } else if (Stat.curStat.name == "is new mexico") {
+
+          const val =
+            state.id === "NM" ? 1 :
+              state.id === "WV" ? 0.4 : 0;
+          valsList[state.id] = Stat.curStat.getValue(val);
+          return `hsl(var(--cool-hue),80%,${10 + 40 * val}%)`;
+
+        }
+        else if (Stat.curStat.name === "tennessee fallout") {
+
+          if (state.id === "TN") {
+            valsList.TN = "complete devastation";
+            return `hsl(var(--cool-hue),80%,${60}%)`;
+          }
+          const dist = Math.hypot(state.x - mapp.TN.x, state.y - mapp.TN.y);
+          const closeness = Math.max(0, 1 - dist / 400);
+
+          valsList[state.id] = Stat.curStat.getValue(closeness);
+          return `hsl(var(--cool-hue),80%,${10 + 40 * closeness}%)`;
+
+        }
+        else if (Math.random() * 800 > 799 && !state.caption.hasAttribute("data-contig-us-placement")) {
+
+          valsList[state.id] = "has gone plaid";
+          return `url(#plaid)`;
+
+        } else {
+
+          valsList[state.id] = Stat.curStat.getValue(per);
+          return `hsl(var(--cool-hue),80%,${val}%)`;
+
+        }
+
+      });
+
+      Stat.nextStat();
+    });
+
+    mapp.addEventListener("contig-us-enter", (e) => {
+      demo_name.textContent = e.detail.name;
+      demo_info.textContent = valsList[e.detail.id];
+    });
+
     mapp.DC.group.style.transformOrigin = "8px 8px"
 
-    const patternSet = {};
-    const populationSet = {};
-    const chloroxSet = {};
-    const electionSet = {};
-    const fullNameSet = {};
-
-    mapp.forEachState(state => {
-      const patties = ['love', 'hatch', 'chex', 'cross', 'dots', 'scales'];
-      const pat = (Math.random() * 3);
-      // patternSet[state.id] = `pat(${patties[~~(Math.random() * patties.length)]},${2 + Math.random() * 15},#111,orange,${Math.random() * 90}deg)`;
-      // patternSet[state.id] = `pat(dots, 5, ${0.2 + pat}, purple, grey)`;
-      patternSet[state.id] = `pat(cross, 5, ${0.2 + pat}, purple, grey)`;
-
-      const pop = (Math.random() * 50).toFixed(1);
-      populationSet[state.id] = pop + 'mil';
-      const val = 30 + Math.round(Math.random() * 30);
-      chloroxSet[state.id] = `hsl(280,80%,${val}%)`;
-      electionSet[state.id] = ['orange', 'purple'][Math.round(Math.random())];
-      fullNameSet[state.id] = state.name.replace(' ', "\n");
-    });
-
-    // mapp.set('fullname', fullNameSet);
-    // mapp.set('population', populationSet);
-    // mapp.set('fill', chloroxSet);
-    // mapp.set('fill', electionSet);
-    // mapp.set('fill', patternSet);
   </script>
 </body>
 

@@ -17,7 +17,7 @@ const stateData = `
   ND,North Dakota,313,43,270 15 87 0 7 56 -94 0|
   SD,South Dakota,315,97,270 71 94 0 -6 9 4 3 0 45 -25 -6 -67 0|
   NE,Nebraska,320,147,270 122 67 0 25 6 18 44 -85 0 0 -16 -25 0|
-  KS,Kansas,337,196,295 172 85 0 6 14 0 34 -91 0|
+  KS,Kansas,339,196,295 172 85 0 6 14 0 34 -91 0|
   OK,Oklahoma,351,245,281 220 105 0 0 50 -43 0 -23 -13 0 -28 -39 0|
   TX,Texas,328,310,281 229 39 0 0 28 23 13 50 0 0 27 4 3 0 30 -45 26 0 26 -32 -17.5 -21 -34.5 -8 0 0 18.3 -33 -18.3 -20 -34 43 0|
   LA,Louisiana,411,300,393 280 37 0 0 10 -10.75 20 28.75 0 0 10 -6 -3 -3 6 11 0 0 7 12 6 -2 4 -10 -5 -22 0 0 -5 -31 0 0 -30 -4 -3|
@@ -203,7 +203,6 @@ class ContigUS extends HTMLElement {
     });
 
     this.#svg.append(...this.querySelectorAll("pattern"));
-    // this.#svg.append(...this.querySelectorAll("defs"));
 
     this.#holder = makeTag({
       g: {
@@ -240,7 +239,7 @@ class ContigUS extends HTMLElement {
     if (this.hasAttribute("dc-star")) {
       this.DC.shape.setAttribute(
         "d",
-        `M603 188 m 0 -10 2.25 7 7.26 0 -5.8 4.3 2.25 7 -5.8 -4.3 -5.8 4.3 2.25 -7 -5.8 -4.3 7.2 0z`,
+        "M603 188 m 0 -10 2.25 7 7.26 0 -5.8 4.3 2.25 7 -5.8 -4.3 -5.8 4.3 2.25 -7 -5.8 -4.3 7.2 0z",
       );
     }
 
@@ -264,7 +263,7 @@ class ContigUS extends HTMLElement {
     if (!state) return;
 
     if (e.type === "click") {
-      dispatch(group, "click", state);
+      dispatch(this, "click", state);
     } else if (e.type === "pointerenter") {
       if (this.#zzTop !== group) {
         this.#zzTop = group;
@@ -273,13 +272,13 @@ class ContigUS extends HTMLElement {
           this.#holder.appendChild(group);
           queueMicrotask(() => (this.#isAppending = false));
         }
-        dispatch(group, "enter", state);
+        dispatch(this, "enter", state);
       }
     } else if (e.type === "pointerleave") {
       if (this.#isAppending) return;
       if (this.#zzTop === group) {
         this.#zzTop = null;
-        dispatch(group, "leave", state);
+        dispatch(this, "leave", state);
       }
     }
   }

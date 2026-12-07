@@ -1,4 +1,4 @@
-const log = console.log; // debugger
+const log = console.log; // !!! DEBUGG !!!
 
 const svgNS = "http://www.w3.org/2000/svg";
 
@@ -42,7 +42,9 @@ const makePath = (d, f, transform = "") => {
 const MIG = (defs, id, url, scl = 1) => {
   defs.insertAdjacentHTML(
     "beforeend",
-    `<pattern id="${id}" width="1" height="1"><image href="${url}" transform="scale(${scl})" /></pattern>`,
+    `<pattern id="${id}" width="1" height="1">
+      <image href="${url}" transform="scale(${scl})" />
+     </pattern>`,
   );
 };
 
@@ -146,6 +148,43 @@ const makeURL = (defs, id, fill, obj) => {
     return fill;
   }
   return `url(#${id})`;
+};
+
+const xxx_handleFill = (obj) => {
+  const fill = obj.getAttribute("fill");
+  const svg = obj.closest?.("svg");
+  const defs = svg ? svgDefsMap.get(svg) : null;
+
+  if (!/^(?:sketch|pat|ima?g)\w*\(/i.test(fill) || !defs) return;
+
+  const isSketch = /^sketch\(/i.test(fill);
+  const fillCache = getFillCache(obj.ownerDocument);
+
+  // Skip global caching for sketches so each element gets its own unique geometry pattern
+  if (!isSketch && fillCache.has(fill)) {
+    obj.setAttribute("fill", `url(#${fillCache.get(fill)})`);
+    return;
+  }
+
+  // Generate a unique ID (random UUID for sketches, base64 hash for patterns/images)
+  const id =
+    obj.localName === "pattern"
+      ? obj.id
+      : isSketch
+        ? `sketch-${crypto.randomUUID()}`
+        : btoa(encodeURIComponent(fill)).replace(/[+/=]/g, "_");
+
+  // Only cache non-sketch fills
+  if (!isSketch) {
+    fillCache.set(fill, id);
+  }
+
+  obj.setAttribute(
+    "fill",
+    defs.querySelector(`#${id}`) ? `url(#${id})` : makeURL(defs, id, fill, obj),
+  );
+
+  if (id === obj.id) obj.remove();
 };
 
 const handleFill = (obj) => {
