@@ -524,7 +524,7 @@
       assuming you have a list of values to
       display for each state, <i>contig-us</i>'s
       <b>set(thing, from)</b> method
-      offers a cholor-plethora of things to
+      offers a choro-plethora of things to
       set from a list
       <pre>
 
@@ -549,7 +549,7 @@
 
       </pre>
     </div>
-    <div set_thing_from>
+    <div set-thing-from>
       <i>set(thing, from)</i> expects every common
       operation for an svg demographic|stats map
       <br><br>
@@ -566,7 +566,7 @@
 
       if, instead of a list,
       you provide only a single value, that value
-      will be assigned to the "thing",
+      will be assigned to the <b>"thing"</b>,
       for <i>every</i> state
       <pre>
 
@@ -594,18 +594,362 @@
         // every state
       </pre>
 
-      if the value is <i>a function</i>, it gets 
-      used as a callback, passing in each state 
-      as an object, and setting "thing" for that 
+      if the value is <i>a function</i>, it gets
+      used as a callback, passing in each state
+      as an object, and setting <b>"thing"</b> for that
       state to the returned value
       <pre>
 
         mapp.set("fill", (state) => {
-          const color = `hsl(${Math.random()*360, 100%, 50%})`;
-          return color;
+
+          if (state.name === "Idaho") {
+            return "blue";
+          } else {
+            return `hsl(${Math.random()*360, 100%, 50%})`;
+          }
+
         });
+        // gives every state a random color ...
+        // ... except idaho
       </pre>
 
+    </div>
+    <div upset>
+      in general, <i>contig-us</i> will:
+      <ul>set things if they exist</ul>
+      <ul>create them if they don't</ul>
+      <ul>remove them if it's <i>null</i></ul>
+
+      this is often known as the
+      <i>upset style</i> of programming
+    </div>
+    <div svg-attributes>
+      if the <b>"thing"</b> you're trying to set
+      is:<i>
+        fill, stroke, stroke-width,
+        fill-opacity, stroke-opacity,</i>
+      or just <i>opacity,</i>
+      <i>set(thing, from)</i>
+      will assume that you intend to set
+      an <i>svg attribute</i> of that state
+      <br><br>
+      if you attempt to set <i>data-*</i>
+      it will assume you are trying to set a
+      <i>data-attribute</i>
+      <pre>
+
+        mapp.set("fill", "white");
+        mapp.set("stroke", "black");
+        mapp.set("stroke-width", "3px");
+        mapp.set("fill-opacity", 0.5);
+        mapp.set("stroke-opacity", 1);
+        mapp.set("opacity", 0.25);
+        // will each set the _attribute_
+        // with that name
+
+
+        mapp.set("data-bird", null);
+        // will remove the data-bird attribute 
+
+      </pre>
+    </div>
+    <div css-vars>
+      if the <b>"thing"</b> starts with
+      double-hyphens, it will be assumed to
+      refer to a &#8209;&#8209;css&#8209;var
+      and set that property in the state's style
+      <pre>
+
+        mapp.set("--contig-us-ID-font", "1.5em");
+        // will do style.setProperty() 
+      </pre>
+    </div>
+    <div class-list>
+      if the <b>"thing"</b> is <i>class,</i> or
+      <i>classlist</i>, <i>set(thing, from)</i>
+      assumes you are trying to set, or unset,
+      a class, and will therefore, .toggle() it
+      <pre>
+
+        mapp.set("class", {TX: "population"});
+        // will toggle .population from the 
+        // state's classlist, adding it if it 
+        // isn't there, removing if it already is
+      </pre>
+    </div>
+    <div captions>
+      every state has a <i>captions</i> area;
+      by default, the state's two-letter abbreviation
+      appears in the captions area, under the caption
+      handle "ID" [the <i>no-abbreviations</i>
+      attribute of the &lt;contig-us&gt; tag will
+      disable that automatic creation, while leaving
+      the captions area operational]
+      <br><br>
+      pass <i>set(thing, from)</i> a handle for the
+      caption, and the values list
+      <pre>
+
+        mapp.set("population", {
+          TX: "32.8 mil",
+          CA: "23.2 mil",
+          FL: "69.420 mil",
+          ...
+        });
+        // these values appear in the captions 
+        // area for each state 
+      </pre>
+
+      as per usual, if the caption handle does not
+      exist, that caption will be created, and the
+      values assigned - if the handle does exist,
+      the values will overwrite the existing caption,
+      and if the value is <i>null</i>, that caption
+      will be removed entirely
+    </div>
+    <div summary>
+      that is to say, <i>set(thing, from)</i>
+      intuits what you intend to do from
+      the quality of the <b>"thing"</b>
+      <ul>
+        recognized svg attributes [fill, stroke, &c.]
+        &#8658; .setAttribute()
+      </ul>
+      <ul>
+        starts with "data&#8209;" &#8658; .setAttribute()
+      </ul>
+      <ul>
+        starts with "&#8209;&#8209;" &#8658; .setProperty()
+      </ul>
+      <ul>is class|list &#8658; classlist.toggle()</ul>
+      <ul>
+        don't recognize it? &#8658; must be a caption
+        <ul>
+          no such caption &#8658; create it
+        </ul>
+        <ul>
+          caption exists &#8658; .textContent()
+        </ul>
+      </ul>
+      then intuits how you want to do it
+      by the quality of the <b>"from"</b>
+      <ul>iterable object &#8658; key.set(val)</ul>
+      <ul>just one item &#8658; set every state</ul>
+      <ul>is a function &#8658; use as callback(state)</ul>
+
+      and maintains the common theme
+      <ul>is it null &#8658; destroy it</ul>
+    </div>
+    <div for-each-state>
+      if you intend to do anything other than the
+      most common intuitive things, <i>contig-us</i>
+      proides one other build-in method,
+      <i>forEachState()</i>, that takes a callback,
+      passing in the complete state object;
+      combined with
+      <i>contig-us</i> existing in the LightDOM,
+      this method allows for complete destruction,
+      and or manipulation
+      <pre>
+
+        mapp.forEachState((state) => {
+
+          // whatever you want where
+          // state is the object
+
+        });
+      </pre>
+    </div>
+    <div caption-vars>
+      creating a caption creates
+      &#8208;&#8208;css&#8209;vars for styling
+      the size, and color, of the font for that
+      caption
+      <pre>
+
+        mapp.set(
+          "population", 
+          {
+            AL: "12.2mil", 
+            AK: "4mil"
+            ...
+          }
+        );
+
+        // now the population caption 
+        // has --css-vars for styling 
+        // prefixed by the --tag-name
+
+        #mapp {
+          --contig-us-population-size: 0.5em;
+          --contig-us-population-color: green;
+        }
+      </pre>
+    </div>
+    <div attr-data>
+      for css styling, all the svg elements
+      created by <i>contig-us</i> have
+      data-attributes midfixed with the tag-name,
+      and set equal to the state's two-letter
+      abbreviation
+
+      <pre>
+
+        [data-contig-us="HI"] { 
+          /* the hawaii group &lt;g&gt;*/ 
+        }
+
+        [data-contig-us-group="HI"] { 
+          /* _also_ the hawaii group */ 
+        }
+
+        [data-contig-us-shape] {
+          /* shape &lt;path&gt; */
+          /* value is state's ID */
+        }
+
+        [data-contig-us-caption] {
+          /* the caption &lt;div&gt; */
+          /* value is state's ID */
+        }
+
+        [data-contig-us-id] {
+          /* the default id &lt;div&gt; */
+        }
+
+        [data-contig-us-income] {
+          /* the income caption */
+          /* if one was created */
+        }
+      </pre>
+    </div>
+    <div script-id>
+      inside a script, any state can be referenced
+      by its ID; state objects have a few obvious
+      properties and one .getCaption(capName)
+      method
+      <pre>
+
+        // properties: 
+        // x -> center x-coord
+        // y -> center y-coord
+        // d -> path instruction
+        // id -> two-letter abbr
+        // name -> full name 
+        // group -> &lt;g&gt; holder for:
+        // shape -> &lt;path&gt; shape and
+        // caption -> caption &lt;div&gt;
+        // caps -> all captions array
+        //
+        // getCaption(capName) -> returns
+        //    the _value_ of the caption
+
+        mapp.TX.shape.setAttribute("transform", "scale(0.5)");
+        // will directly halve texas
+      </pre>
+    </div>
+    <div event-s>
+      <i>contig-us</i> creates, by default,
+      prefixed custom events for,
+      <ul>contig-us-click</ul>
+      <ul>contig-us-enter</ul>
+      <ul>contig-us-leave</ul>
+
+      and handles simulated z&#8209;index
+      re-ordering, placing the state of interest
+      at the top of the render order [the
+      <i>no-events</i> attribute will disable
+      these events and the re-ordering]
+      <br><br>
+      e.detail holds the state's object
+      <pre>
+
+        mapp.addEventListerner("contig-us-click", (e) => {
+          console.log("flying over", e.detail.name);
+        });
+
+        mapp.AZ.addEventListener("congit-us-enter", (_) => {
+          console.log("raising arizona");
+        });
+
+        mapp.NV.addEventListener("contig-us-leave", (_) => {
+          console.log("leaving las vegas");
+        });
+      </pre>
+    </div>
+    <div full-name>
+      this would
+      replace the state ID's with their full names,
+      display their population in a caption underneath
+      that,
+      and color the states ligher/darker shades
+      of purple based on population size
+      <pre>
+
+        // loop through every state
+        mapp.forEachState((state) => {
+
+          // swap ID with full name
+          state.caps.ID.textContent = state.name;
+
+        });
+
+        // some existing list of populations
+        const popList = {AL: 12.2, AR: 19.3, ... };
+
+        // create a population caption from that list
+        mapp.set("pop", popList);
+
+        // create another caption for the units 
+        // which isn't how you would do really,
+        // but just to demonstrate
+        mapp.set("units", "million");
+
+
+        // remember the maximum population
+        const max = Math.max(...Object.values(popList));
+
+        // now set ...
+        mapp.set(
+
+          // the fill value ...
+          "fill", 
+
+          // for every state, using a function ...
+          (state) => {
+
+            // that computes a percent ...
+            const per = 
+
+              // by dividing the state's population ...
+              popList[state.id] /
+
+              // by the maximum population value ...
+              max;
+
+            // then returning an hsl color ...
+            return `hsl(300, 100%, ${
+
+              // with a lightness between ten ...
+              10 +
+
+              // and its relative percent of ...
+              per *
+
+              // the max lightness ...
+              40
+
+            // ending with a little percent-sign
+            }%)`;
+
+          }
+        );
+
+        // or, more succinctly ...
+        mapp.set("fill", s => `hsl(300,100%,${10+40*popList[s.id]/max}%))`;
+
+
+      </pre>
     </div>
   </div>
 
