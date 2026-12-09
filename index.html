@@ -65,10 +65,11 @@
     @scope (#mapperoo) {
       --trans-dur: 500ms;
       --cubic-bez: cubic-bezier(0.1, 0.6, 0.6, 2);
+      -webkit-text-stroke: 0.2px #111;
+
       display: inline-block;
       width: 100%;
 
-      -webkit-text-stroke: 0.2px #111;
       font-size: 10px;
       color: #eee;
       fill: #333;
@@ -76,7 +77,7 @@
       stroke-width: 1px;
 
       svg {
-        filter: drop-shadow(0 0 4px var(--cool-color))
+        filter: drop-shadow(0 0 4px var(--cool-color));
       }
 
       foreignObject:has([data-contig-us-placement]) {
@@ -85,17 +86,23 @@
 
       [data-contig-us-group] {
         scale: 1;
-        transition: stroke var(--trans-dur) ease-out, fill var(--trans-dur) ease-out, scale var(--trans-dur) ease-out;
+        filter: none;
+        transition:
+          fill var(--trans-dur) ease-out,
+          stroke var(--trans-dur) ease-out,
+          scale var(--trans-dur) ease-in-out,
+          filter var(--trans-dur) ease-out;
 
         &:hover {
-          /* fill: var(--cool-color); */
-          /* fill: url(#pattern); */
-          /* fill: url(#image); */
-          /* fill: url(#sketch); */
+          stroke: #fff;
           scale: 1.1;
-          transition: fill var(--trans-dur), scale var(--trans-dur) var(--cubic-bez);
+          filter: drop-shadow(0 0 6px #fff);
+          transition:
+            fill var(--trans-dur),
+            stroke var(--trans-dur),
+            scale var(--trans-dur) var(--cubic-bez),
+            filter var(--trans-dur);
         }
-
       }
     }
   </style>
@@ -241,15 +248,25 @@
 
     <div custom-tag>
       use <a href="contig-us.js">contig&#8209;us.js</a>
-      as a <b>module</b>, in a tag, or imported
+      as a <b>module</b>, in a tag or imported,
+      then set values by sending lists
+      to the custom element
       <pre>
+
+        &lt;contig-us id="mapp"&gt;&lt;/contig-us&gt;
 
         &lt;script type="module" src="contig-us.js"&gt;&lt;/script&gt;
         // ...or
 
         &lt;script type="module"&gt;
           import "./contig-us.js";
-          ...
+
+          const electionResults = {
+            AK: "red", AL: "red", AR: "darkred", // ...
+          };
+
+          mapp.set("fill", electionResults);
+
         &lt;/script&gt;
 
       </pre>
@@ -428,7 +445,7 @@
          no-abbreviations 
       </pre>
       the caption areas remain fully active;
-      this attribute simple prevents the default
+      this attribute simply prevents the default
       creation of the ID caption
       <br><br>
       as with any caption, IDs respond to styles
@@ -445,8 +462,8 @@
         [data-contig-us-ID="HI"] { ... }
         // for just Hawai'i
 
-        --contig-us-caption-ID-size: 12pt;
-        --contig-us-caption-ID-color: green;
+        --contig-us-ID-size: 12pt;
+        --contig-us-ID-color: green;
         // captions include --css-vars for size/color
       </pre>
 
@@ -464,8 +481,8 @@
       whatever actual tag name you use
       <br><br>
       again, by default, any state moves to the top
-      of the render order, simulating a z&#8209;index
-      move, when hovered over -
+      of the render order [simulating a z&#8209;index
+      move], when hovered over -
       <i>contig&#8209;us</i> handles
       all infinite-loop problems that arise from
       appending an element out from under the pointer
@@ -507,8 +524,8 @@
             fill="sketch(
               hachureAngle: -60,
               hachureGap: 8,
-              roughness: 3.2
-              ...
+              roughness: 3.2,
+              // ...
             )"
           /&gt;&lt;/pattern&gt;
 
@@ -538,7 +555,7 @@
             AK: "red", 
             AL: "green", 
             AR: "blue",
-            ...
+            // ...
           };
 
           mapp.set("fill", colorList);
@@ -687,14 +704,14 @@
       the captions area operational]
       <br><br>
       pass <i>set(thing, from)</i> a handle for the
-      caption, and the values list
+      caption, along with a values list
       <pre>
 
         mapp.set("population", {
           TX: "32.8 mil",
           CA: "23.2 mil",
           FL: "69.420 mil",
-          ...
+          // ...
         });
         // these values appear in the captions 
         // area for each state 
@@ -771,8 +788,8 @@
           "population", 
           {
             AL: "12.2mil", 
-            AK: "4mil"
-            ...
+            AK: "4mil",
+            // ...
           }
         );
 
@@ -895,13 +912,15 @@
         });
 
         // some existing list of populations
-        const popList = {AL: 12.2, AR: 19.3, ... };
+        const popList = {
+          AK: 1.1, AL: 12.2, AR: 19.3, // ... 
+        };
 
         // create a population caption from that list
         mapp.set("pop", popList);
 
         // create another caption for the units 
-        // which isn't how you would do really,
+        // which isn't what you would do really,
         // but just to demonstrate
         mapp.set("units", "million");
 
@@ -1026,26 +1045,36 @@
       }
     }
 
-    function randomHue() {
-      const ranges = [
-        { min: 345, max: 360, weight: 1.5 }, // red
-        { min: 0, max: 20, weight: 1.5 }, // red
-        { min: 20, max: 45, weight: 5 }, // orange
-        { min: 270, max: 300, weight: 3 }, // purple
-        { min: 200, max: 250, weight: 1 }, // blue, less likely
-        { min: 80, max: 160, weight: 0.2 }, // green, rare
-      ];
+    class RandomHue {
+      constructor(name, ranges) {
+        let totalWeight = 0;
 
-      const totalWeight = ranges.reduce((sum, range) => sum + range.weight, 0);
-      let pick = Math.random() * totalWeight;
+        const weightedRanges = ranges.map(([min, max, weight]) => {
+          totalWeight += weight;
+          return { min, dif: max - min, limit: totalWeight };
+        });
 
-      for (const range of ranges) {
-        pick -= range.weight;
-        if (pick < 0) {
-          return range.min + Math.random() * (range.max - range.min);
-        }
+        Object.defineProperty(RandomHue, name, {
+          configurable: false,
+          get() {
+            const pick = Math.random() * totalWeight;
+
+            for (const { min, dif, limit } of weightedRanges) {
+              if (pick < limit) return min + Math.random() * (dif);
+            }
+          },
+        });
       }
     }
+
+    new RandomHue("fill", [
+      [345, 360, 3],
+      [0, 20, 3],
+      [20, 45, 1],
+      [270, 300, 3],
+      [200, 250, 1],
+      [80, 160, 0.2],
+    ]);
 
     // #region faque stats
     new Stat({
@@ -1251,7 +1280,7 @@
       demo_info.textContent = "";
       demo_comment.textContent = Stat.curStat.comment;
 
-      document.body.style.setProperty("--cool-hue", randomHue());
+      document.body.style.setProperty("--cool-hue", RandomHue.fill);
 
       mapp.set("fill", (state) => {
 

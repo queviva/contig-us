@@ -61,8 +61,7 @@
       --contig-us-population-color: #606;
 
 
-      filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.8))
-          drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
+      filter: drop-shadow(0 0 3px rgba(168, 85, 247, 0.8)) drop-shadow(0 0 6px rgba(168, 85, 247, 0.4));
     }
 
     [data-contig-us-shape="DC"] {
@@ -80,63 +79,58 @@
     }
   </style>
   <style>
+    :root {
+      /* --neon-hue: 22; */
+      --neon-hue: 22;
+    }
 
-:root {
-  /* --neon-hue: 22; */
-  --neon-hue: 22; 
-}
+    .neon {
+      font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 4rem;
+      font-weight: lighter;
+      color: hsl(var(--neon-hue), 80%, 84%);
+      /* near-white core */
 
-.neon {
-  font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
-  font-size: 4rem;
-  font-weight: lighter;
-  color: hsl(var(--neon-hue), 80%, 84%); /* near-white core */
+      -webkit-text-stroke: 2px hsla(var(--neon-hue), 80%, 20%, 0.2);
 
-  -webkit-text-stroke: 2px hsla(var(--neon-hue), 80%, 20%, 0.2);
+      text-shadow:
+        0 0 4px hsl(var(--neon-hue), 90%, 92%),
+        0 0 6px hsl(var(--neon-hue), 100%, 70%),
+        0 0 14px hsl(var(--neon-hue), 100%, 58%),
+        0 0 28px hsl(var(--neon-hue), 100%, 48%),
+        0 0 50px hsl(var(--neon-hue), 100%, 42%),
+        0 0 80px hsl(var(--neon-hue), 100%, 35%);
 
-  text-shadow:
-  0 0 4px  hsl(var(--neon-hue), 90%, 92%),
-  0 0 6px  hsl(var(--neon-hue), 100%, 70%),
-  0 0 14px hsl(var(--neon-hue), 100%, 58%),
-  0 0 28px hsl(var(--neon-hue), 100%, 48%),
-  0 0 50px hsl(var(--neon-hue), 100%, 42%),
-  0 0 80px hsl(var(--neon-hue), 100%, 35%);
+      --xxx-filter:
+        drop-shadow(0 0 2px hsl(var(--neon-hue), 90%, 92%)) drop-shadow(0 0 6px hsl(var(--neon-hue), 100%, 70%)) drop-shadow(0 0 14px hsl(var(--neon-hue), 100%, 58%)) drop-shadow(0 0 28px hsl(var(--neon-hue), 100%, 48%)) drop-shadow(0 0 50px hsl(var(--neon-hue), 100%, 42%)) drop-shadow(0 0 80px hsl(var(--neon-hue), 100%, 35%));
+    }
 
-  --xxx-filter:
-    drop-shadow(0 0 2px  hsl(var(--neon-hue), 90%, 92%))
-    drop-shadow(0 0 6px  hsl(var(--neon-hue), 100%, 70%))
-    drop-shadow(0 0 14px hsl(var(--neon-hue), 100%, 58%))
-    drop-shadow(0 0 28px hsl(var(--neon-hue), 100%, 48%))
-    drop-shadow(0 0 50px hsl(var(--neon-hue), 100%, 42%))
-    drop-shadow(0 0 80px hsl(var(--neon-hue), 100%, 35%));
-}
     .yyy-neon {
-  font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
-  font-size: 6rem;                 /* adjust as needed */
-  color: #fff5d6;
-  text-shadow:
-    0 0 4px  #fff8e0,
-    0 0 10px #ffc266,
-    0 0 20px #ff9a2e,
-    0 0 40px #ff6b00,
-    0 0 70px #e64500,
-    0 0 100px #cc2200;
-}
+      font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 6rem;
+      /* adjust as needed */
+      color: #fff5d6;
+      text-shadow:
+        0 0 4px #fff8e0,
+        0 0 10px #ffc266,
+        0 0 20px #ff9a2e,
+        0 0 40px #ff6b00,
+        0 0 70px #e64500,
+        0 0 100px #cc2200;
+    }
+
     .xxx-neon {
-  font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
-  font-size: 6rem;                 /* adjust as needed */
-  color: #fff8e0;                  /* near-white core of the tube */
-  letter-spacing: 2px;
-  
-  /* Best looking version – multiple drop-shadows */
-  filter:
-    drop-shadow(0 0 2px #fff8e0)
-    drop-shadow(0 0 6px #ffb347)
-    drop-shadow(0 0 14px #ff8c1a)
-    drop-shadow(0 0 28px #ff6200)
-    drop-shadow(0 0 50px #e84d00)
-    drop-shadow(0 0 80px #cc3300);
-}
+      font-family: 'Pacifico', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 6rem;
+      /* adjust as needed */
+      color: #fff8e0;
+      /* near-white core of the tube */
+      letter-spacing: 2px;
+
+      /* Best looking version – multiple drop-shadows */
+      filter:
+        drop-shadow(0 0 2px #fff8e0) drop-shadow(0 0 6px #ffb347) drop-shadow(0 0 14px #ff8c1a) drop-shadow(0 0 28px #ff6200) drop-shadow(0 0 50px #e84d00) drop-shadow(0 0 80px #cc3300);
+    }
   </style>
   <script>const log = console.log;</script>
   <script src="rough.js"></script>
@@ -147,18 +141,23 @@
 <body>
   <div id="page">
 
-   <div style="position:relative;width:100%;">
-    <contig-us id="mapperoo" 
-      x-show-states="AR KS AK HI CA NY FL IL TX MT AZ"
-      us-border="5px purple" 
-      dc-star
-      x-no-abbreviations 
-      x-no-events
-    >
-      <pattern id="plaid" fill="pat(plaid, 8, 100%, #606, #111)" />
-      <pattern id="imageFill" fill="img(building0.png, 0.4)" />
-      <pattern>
-        <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+    <svg viewBox="0 0 20 20" style="width:400px;height:200px;">
+      <path 
+      transform="scale(1 0.96)" fill="pink"
+      d="M 20 10 L 15 18.660254 L 5 18.660254 L 0 10 L 5 1.339746 L 15 1.339746 Z" />
+    </svg>
+
+    <svg viewBox="0 0 400 200" style="width:400px;height:200px;">
+      <path d="M0 0 H400 V200 H0 Z" fill="pat(jank, 20, 100%, pink, blue, 0deg)" />
+    </svg>
+
+    <div style="position:relative;width:100%;">
+      <contig-us id="mapperoo" x-show-states="AR KS AK HI CA NY FL IL TX MT AZ" us-border="5px purple" dc-star
+        x-no-abbreviations x-no-events>
+        <pattern id="plaid" fill="pat(comb, 20, 100%, #606, #111, 0deg)" />
+        <pattern id="imageFill" fill="img(building0.png, 0.4)" />
+        <pattern>
+          <path id="scribble" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
           fill: burlywood,
           background: darkred,
           stroke: none,
@@ -167,23 +166,19 @@
           fillWeight: 2,
           roughness: 3.2
         )" />
-      </pattern>
-    </contig-us>
-    <div id="mp0_title" style="
+        </pattern>
+      </contig-us>
+      <div id="mp0_title" style="
       position:absolute;
       bottom:0;right:0;color:#909;
       border: 1px solid #909;
       height: 30%;
       width: 20%;
     ">
-      pizzaface
+        pizzaface
+      </div>
     </div>
-   </div>
-    <contig-us id="mappertwo"
-     no-abbreviations
-     dc-star 
-     viewbox="520 140 200 100"
-     style="
+    <contig-us id="mappertwo" no-abbreviations dc-star viewbox="520 140 200 100" style="
       border: 1px solid #eee;
       fill:burlywood;
       display:inline-block;
