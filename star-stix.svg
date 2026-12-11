@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" >
+
+ <defs>
+
+  <path id="back" transform="scale(1 1.1547)" d="
+    M 0 10 20 10 23.333 15 10 15 6.666 20 Z
+    M 26.666 10 40 10 30 25 23.333 25 30 15 Z
+    M 10 25 13.333 20 20 30 26.666 30 20 40 Z
+    M 18 19 22 19 20 22 Z
+  " />
+
+  <path id="fore" transform="scale(1 1.1547)" d="
+    M 10 15 23.333 15 20 10 13.333 10 20 0 30 15
+    23.333 25 30 25 33.333 20 40 30
+    20 30 13.333 20 10 25 13.333 30 0 30 Z
+    M 18 19 22 19 20 22 Z
+  " fill-rule="evenodd" />
+
+
+  <path id="xxx_back" transform="scale(1 1.1547)" d="
+    M 0 10 L 20 10 L 23.333 15 L 10 15 L 6.666 20 Z
+    M 26.666 10 L 40 10 L 30 25 L 23.333 25 L 30 15 Z
+    M 10 25 L 13.333 20 L 20 30 L 26.666 30 L 20 40 Z
+    M 18 19 L 22 19 L 20 22 Z
+  " />
+
+  <path id="xxx_fore" transform="scale(1 1.1547)" d="
+    M 10 15 L 23.333 15 L 20 10 L 13.333 10 L 20 0 L 30 15
+    L 23.333 25 L 30 25 L 33.333 20 L 40 30
+    L 20 30 L 13.333 20 L 10 25 L 13.333 30 L 0 30 Z
+    M 18 19 L 22 19 L 20 22 Z
+  " fill-rule="evenodd" />
+
+
+
+  <g id="ikon">
+   <use href="#back" fill="var(--fore-color, hsl(100,50%,20%))" />
+   <use href="#fore" fill="var(--back-color, hsl(40,50%,40%))" />
+  </g>
+
+ </defs>
+
+ <use href="#ikon" /> 
+
+</svg>
