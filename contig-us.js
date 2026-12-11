@@ -294,7 +294,7 @@ class ContigUS extends HTMLElement {
     return this;
   }
 
-  set(thing, list) {
+  set(thing, from) {
     try {
       const key = thing.replace(/[^A-Za-z0-9_-]/g, "");
       const handler = key.startsWith("--")
@@ -302,8 +302,8 @@ class ContigUS extends HTMLElement {
             v == null ? s.group.style.removeProperty(key) : s.group.style.setProperty(key, v)
         : /^(?:(?:fill|stroke)(?:-width|-opacity)?|opacity|data-[\w-]+)$/.test(key)
           ? (s, v) => (v == null ? s.group.removeAttribute(key) : s.group.setAttribute(key, v))
-          : /^class(list)?$/i.test(key)
-            ? (s, v) => v && s.group.classList.toggle(v)
+          : /^class(from)?$/i.test(key)
+            ? (s, v) => v && s.group.classfrom.toggle(v)
             : (s, v) => {
                 let el = s.caps[key];
                 if (v == null) return (el?.remove(), delete s.caps[key]);
@@ -324,15 +324,15 @@ class ContigUS extends HTMLElement {
                 el.textContent = v;
               };
 
-      if (list && typeof list === "object") {
-        const entries = typeof list[Symbol.iterator] === "function" ? list : Object.entries(list);
+      if (from && typeof from === "object") {
+        const entries = typeof from[Symbol.iterator] === "function" ? from : Object.entries(from);
         for (const [id, v] of entries) {
           const s = this[id];
           if (s) handler(s, v);
         }
       } else {
-        const isFn = typeof list === "function";
-        this.forEachState((s) => handler(s, isFn ? list(s) : list));
+        const isFn = typeof from === "function";
+        this.forEachState((s) => handler(s, isFn ? from(s) : from));
       }
     } catch (T) {
       console.error(T);
