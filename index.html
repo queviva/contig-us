@@ -37,6 +37,7 @@
       }
 
       pre {
+        overflow: auto;
         font-family: monospace;
         background-color: #111;
         color: #999;
@@ -109,13 +110,12 @@
   </style>
 </head>
 
-<body>
-  <div id="page">
-    <contig-us id="mapperoo" dc-star="h 80 v 80 h-80 z">
-      <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)"></pattern>
-      <pattern id="plaid" fill="pat(plaid, 8, var(--cool-color), #eee)"></pattern>
-      <pattern id="image" fill="img(building0.png, 0.5)"></pattern>
-      <pattern id="sketch" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
+<div id="page">
+  <contig-us id="mapperoo" dc-star="h 80 v 80 h-80 z">
+    <pattern id="pattern" fill="pat(hatch, 3, #999, #eee)"></pattern>
+    <pattern id="plaid" fill="pat(plaid, 8, var(--cool-color), #eee)"></pattern>
+    <pattern id="image" fill="img(building0.png, 0.5)"></pattern>
+    <pattern id="sketch" viewBox="0 0 100 100" d="M0 0H100 V100 H0Z" fill="sketch(
         fill: burlywood,
         background: darkred,
         stroke: none,
@@ -124,135 +124,135 @@
         fillWeight: 2,
         roughness: 3.2
       )"></pattern>
-    </contig-us>
+  </contig-us>
 
-    <style id="menu_style">
-      #page:has(#smaller_states_span:hover) #mapperoo :is([data-contig-us-group="DC"],
-        [data-contig-us-group="HI"],
-        [data-contig-us-group="MD"],
-        [data-contig-us-group="DE"],
-        [data-contig-us-group="NJ"],
-        [data-contig-us-group="CT"],
-        [data-contig-us-group="RI"]) {
-        fill: #eee;
-        stroke: #111;
-        transition: fill var(--trans-dur), stroke var(--trans-dur);
-      }
+  <style id="menu_style">
+    #page:has(#smaller_states_span:hover) #mapperoo :is([data-contig-us-group="DC"],
+      [data-contig-us-group="HI"],
+      [data-contig-us-group="MD"],
+      [data-contig-us-group="DE"],
+      [data-contig-us-group="NJ"],
+      [data-contig-us-group="CT"],
+      [data-contig-us-group="RI"]) {
+      fill: #eee;
+      stroke: #111;
+      transition: fill var(--trans-dur), stroke var(--trans-dur);
+    }
 
-      .control-panel {
-        background-color: #252525;
-        border: 1px solid var(--cool-color);
-        border-radius: 8px;
-        padding: 14px 18px;
-        margin-top: 10px;
-        margin-bottom: 20px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-        font-family: inherit;
-        color: var(--main-color);
-        user-select: none;
-      }
+    .control-panel {
+      background-color: #252525;
+      border: 1px solid var(--cool-color);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      font-family: inherit;
+      color: var(--main-color);
+      user-select: none;
+    }
 
-      .control-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-      #demo_stat {
-        background: #1c1c1c;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        color: var(--cool-color);
-        padding: 8px 16px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-weight: bold;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.2s ease;
-        font-size: 0.95em;
-      }
+    #demo_stat {
+      background: #1c1c1c;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--cool-color);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      font-size: 0.95em;
+    }
 
-      #demo_stat:hover {
-        border-color: var(--cool-color);
-        background: #303030;
-      }
+    #demo_stat:hover {
+      border-color: var(--cool-color);
+      background: #303030;
+    }
 
-      #demo_stat::before {
-        content: "";
-        display: inline-block;
-        width: 0;
-        height: 0;
-        border-left: 5px solid transparent;
-        border-right: 5px solid transparent;
-        border-top: 6px solid var(--cool-color);
-        margin-left: 6px;
-      }
+    #demo_stat::before {
+      content: "";
+      display: inline-block;
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--cool-color);
+      margin-left: 6px;
+    }
 
-      .state-readout {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        flex: 1;
-        justify-content: flex-end;
-        min-width: 200px;
-      }
+    .state-readout {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 200px;
+    }
 
-      #demo_name {
-        font-weight: bold;
-        color: #fff;
-      }
+    #demo_name {
+      font-weight: bold;
+      color: #fff;
+    }
 
-      #demo_info {
-        color: var(--cool-color);
-        font-family: monospace;
-        font-size: 1.05em;
-      }
+    #demo_info {
+      color: var(--cool-color);
+      font-family: monospace;
+      font-size: 1.05em;
+    }
 
-      .comment-area {
-        margin-top: 10px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        font-size: 0.85em;
-        color: #aaa;
-        font-style: italic;
-        min-height: 1.2em;
-      }
-    </style>
+    .comment-area {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.85em;
+      color: #aaa;
+      font-style: italic;
+      min-height: 1.2em;
+    }
+  </style>
 
-    <div class="control-panel">
-      <div class="control-top">
-        <div id="demo_stat" role="button" tabindex="0">[ select ]</div>
-        <div class="state-readout">
-          <span id="demo_name">
-            &lt;Contig-US&gt;
-            &lt;/Contig-US&gt;
-          </span>
-          <span id="demo_info"></span>
-        </div>
-      </div>
-      <div id="demo_comment" class="comment-area">
-
-        <i>Contig&#8209;US</i> creates an interactive svg map
-        of US States, in the LightDOM,
-        optimized to present statistics, while
-        making
-        <span id="smaller_states_span" style="font-weight:bold">
-          smaller states
+  <div class="control-panel">
+    <div class="control-top">
+      <div id="demo_stat" role="button" tabindex="0">[ select ]</div>
+      <div class="state-readout">
+        <span id="demo_name">
+          &lt;Contig-US&gt;
+          &lt;/Contig-US&gt;
         </span>
-        more easily viewed and useful.
-
+        <span id="demo_info"></span>
       </div>
     </div>
+    <div id="demo_comment" class="comment-area">
 
-    <div custom-tag>
-      use <a href="contig-us.js">contig&#8209;us.js</a>
-      as a <b>module</b>, in a tag or imported,
-      then set values by sending lists
-      to the custom element
-      <pre>
+      <i>Contig&#8209;US</i> creates an interactive svg map
+      of US States, in the LightDOM,
+      optimized to present statistics, while
+      making
+      <span id="smaller_states_span" style="font-weight:bold">
+        smaller states
+      </span>
+      more easily viewed and useful.
+
+    </div>
+  </div>
+
+  <div custom-tag>
+    use <a href="contig-us.js">contig&#8209;us.js</a>
+    as a <b>module</b>, in a tag or imported,
+    then set values by sending lists
+    to the custom element
+    <pre>
 
         &lt;contig-us id="mapp"&gt;&lt;/contig-us&gt;
 
@@ -271,11 +271,11 @@
         &lt;/script&gt;
 
       </pre>
-      avoid any namespace conflicts by completely
-      changing the tag's name if you want;
-      use the query string to make it
-      <b>&lt;map&#8209;tag&gt;</b> for instance
-      <pre>
+    avoid any namespace conflicts by completely
+    changing the tag's name if you want;
+    use the query string to make it
+    <b>&lt;map&#8209;tag&gt;</b> for instance
+    <pre>
 
         &lt;script type="module" src="contig-us.js?tag=map-tag"&gt;&lt;/script&gt;
         // ...or
@@ -283,12 +283,12 @@
         import "./contig-us.js?tag=map-tag";
       </pre>
 
-      then, just use it like any other &lt;html&gt; tag
-    </div>
-    <div attr-list>
-      <i>contig&#8209;us</i> has several,
-      all completely optional, attributes
-      <pre>
+    then, just use it like any other &lt;html&gt; tag
+  </div>
+  <div attr-list>
+    <i>contig&#8209;us</i> has several,
+    all completely optional, attributes
+    <pre>
 
         &lt;contig-us
          show-states="..."
@@ -300,73 +300,73 @@
         &gt;&lt;/contig-us&gt;
       </pre>
 
-    </div>
-    <div show-states>
-      <li>show&#8209;states</li>
-      a list, by two-letter abbreviation,
-      of just the states you want displayed
-      <pre>
+  </div>
+  <div show-states>
+    <li>show&#8209;states</li>
+    a list, by two-letter abbreviation,
+    of just the states you want displayed
+    <pre>
 
          show-states="PA NJ DE DC MD WV VA OH" 
          // ...or even 
 
          show-states="PA, NJ, DE, DC, MD, WV, VA, OH" 
       </pre>
-      omitting the attribute entirely,
-      displays <i>ALL STATES</i>
-      <br><br>
-      setting the value to <i>nothing</i>,
-      displays NO STATES at all
-      <br><br>
-      <i>contig&#8209;us</i> observes ONLY this attribute;
-      changing it alters the displayed states dynamically
-    </div>
-    <div view-box>
-      <li>view&#8209;box</li>
-      if you don't want to show all the states,
-      what are the chances you also don't want
-      to show the entire map?
-      pretty good, actually;
-      so clip the viewing area of the map
-      to whatever you want, using
-      the same <b>viewBox</b> rules as svg
-      [namely: x&#8209;origin, y&#8209;origin, x&#8209;distance, y&#8209;distance]
-      <pre>
+    omitting the attribute entirely,
+    displays <i>ALL STATES</i>
+    <br><br>
+    setting the value to <i>nothing</i>,
+    displays NO STATES at all
+    <br><br>
+    <i>contig&#8209;us</i> observes ONLY this attribute;
+    changing it alters the displayed states dynamically
+  </div>
+  <div view-box>
+    <li>view&#8209;box</li>
+    if you don't want to show all the states,
+    what are the chances you also don't want
+    to show the entire map?
+    pretty good, actually;
+    so clip the viewing area of the map
+    to whatever you want, using
+    the same <b>viewBox</b> rules as svg
+    [namely: x&#8209;origin, y&#8209;origin, x&#8209;distance, y&#8209;distance]
+    <pre>
 
          view-box="500 150 200 100"
       </pre>
-      <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH IN KY" view-box="500 150 200 75" dc-star no-events
-        no-abbreviations>
-        <pattern id="dots" fill="pat(dots, 1, #333, #eee)"></pattern>
-      </contig-us>
-      <style id="abstract_styles">
-        @scope(#abstract) {
-          width: 100%;
-          fill: var(--cool-color);
-          stroke: #eee;
-          stroke-width: 1.5px;
+    <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH IN KY" view-box="500 150 200 75" dc-star no-events
+      no-abbreviations>
+      <pattern id="dots" fill="pat(dots, 1, #333, #eee)"></pattern>
+    </contig-us>
+    <style id="abstract_styles">
+      @scope(#abstract) {
+        width: 100%;
+        fill: var(--cool-color);
+        stroke: #eee;
+        stroke-width: 1.5px;
 
-          svg {
-            background-color: hsl(var(--cool-hue), 70%, 20%);
-          }
-
-          [data-contig-us-shape="DC"] {
-            fill: var(--main-color);
-          }
-
-          [data-contig-us-group]:hover {
-            fill: url(#dots);
-          }
+        svg {
+          background-color: hsl(var(--cool-hue), 70%, 20%);
         }
-      </style>
-    </div>
-    <div us-border>
-      <li>us&#8209;border</li>
-      in the event you want to include
-      a full border of the entire lower forty-eight,
-      <i>contig&#8209;us</i> provides an attribute for
-      just such an emergency
-      <pre>
+
+        [data-contig-us-shape="DC"] {
+          fill: var(--main-color);
+        }
+
+        [data-contig-us-group]:hover {
+          fill: url(#dots);
+        }
+      }
+    </style>
+  </div>
+  <div us-border>
+    <li>us&#8209;border</li>
+    in the event you want to include
+    a full border of the entire lower forty-eight,
+    <i>contig&#8209;us</i> provides an attribute for
+    just such an emergency
+    <pre>
 
          us-border
          // ...or
@@ -378,10 +378,10 @@
           top|bottom
          "
       </pre>
-      with no value specified in the attribute,
-      css rules can style the border by referring
-      to its data-attribute:
-      <pre>
+    with no value specified in the attribute,
+    css rules can style the border by referring
+    to its data-attribute:
+    <pre>
 
       [data-contig-us-border] { ... }
       // ...or
@@ -389,70 +389,70 @@
       [data-tag-name-border] { ... }
       // for custom tag names
       </pre>
-      otherwise, any valid, css supported, values
-      in the attribute will set the border's
-      stroke-width, stroke color, then a fill color
-      if you want the entire area filled
-      <br><br>
-      because svg does not respond to z&#8209;index,
-      including <b>top</b> in the us&#8209;border attribute
-      will place the border on top of any states,
-      in the render order
-      <contig-us id="us_border_only" show-states us-border="1px #111" dc-star no-abbreviations no-events>
-        <pattern id="love" fill="pat(plaid, 10, var(--cool-color))" />
-      </contig-us>
-      <style id="us_border_only_styles">
-        @scope(#us_border_only) {
-          display: inline-block;
-          width: 20%;
-          vertical-align: middle;
+    otherwise, any valid, css supported, values
+    in the attribute will set the border's
+    stroke-width, stroke color, then a fill color
+    if you want the entire area filled
+    <br><br>
+    because svg does not respond to z&#8209;index,
+    including <b>top</b> in the us&#8209;border attribute
+    will place the border on top of any states,
+    in the render order
+    <contig-us id="us_border_only" show-states us-border="1px #111" dc-star no-abbreviations no-events>
+      <pattern id="love" fill="pat(plaid, 10, var(--cool-color))" />
+    </contig-us>
+    <style id="us_border_only_styles">
+      @scope(#us_border_only) {
+        display: inline-block;
+        width: 20%;
+        vertical-align: middle;
 
-          [data-contig-us-border] {
-            fill: url(#love);
-          }
-
-          [data-contig-us="DC"] {
-            fill: var(--main-color);
-            scale: 5;
-            translate: 40px 40px;
-          }
+        [data-contig-us-border] {
+          fill: url(#love);
         }
-      </style>
-    </div>
-    <div dc-star>
-      <li>dc&#8209;star</li>
-      by default, the district of columbia appears
-      as a diamond - if you prefer it as a star,
-      then include the <b>dc&#8209;star</b> attribute
-      [which takes no value]
-      <pre>
+
+        [data-contig-us="DC"] {
+          fill: var(--main-color);
+          scale: 5;
+          translate: 40px 40px;
+        }
+      }
+    </style>
+  </div>
+  <div dc-star>
+    <li>dc&#8209;star</li>
+    by default, the district of columbia appears
+    as a diamond - if you prefer it as a star,
+    then include the <b>dc&#8209;star</b> attribute
+    [which takes no value]
+    <pre>
 
          dc-star
       </pre>
 
-    </div>
-    <div no-abbrs>
-      <li>no&#8209;abbreviations</li>
-      all states have a <b>captions area</b>;
-      by default, the state's
-      two-letter abbreviation appears in a
-      caption called "ID" which functions the
-      same way as any other caption -
-      if you do not want the state abbreviations,
-      use this option making sure to remember
-      the correct spelling of <i>abbreviations</i>
-      <pre>
+  </div>
+  <div no-abbrs>
+    <li>no&#8209;abbreviations</li>
+    all states have a <b>captions area</b>;
+    by default, the state's
+    two-letter abbreviation appears in a
+    caption called "ID" which functions the
+    same way as any other caption -
+    if you do not want the state abbreviations,
+    use this option making sure to remember
+    the correct spelling of <i>abbreviations</i>
+    <pre>
 
          no-abbreviations 
       </pre>
-      the caption areas remain fully active;
-      this attribute simply prevents the default
-      creation of the ID caption
-      <br><br>
-      as with any caption, IDs respond to styles
-      selected by their caption's name - in this case,
-      "ID"
-      <pre>
+    the caption areas remain fully active;
+    this attribute simply prevents the default
+    creation of the ID caption
+    <br><br>
+    as with any caption, IDs respond to styles
+    selected by their caption's name - in this case,
+    "ID"
+    <pre>
 
         [data-contig-us-ID] { ... }
         // ...or 
@@ -468,46 +468,46 @@
         // captions include --css-vars for size/color
       </pre>
 
-    </div>
-    <div no-events>
-      <li>no&#8209;events</li>
-      the absence of z-index'ing in svg produces
-      a number of nearly intractable problems -
-      by default, <i>contig&#8209;us</i> creates event
-      handlers, then distributes custom events for
-      <ul><i>contig-us-click</i></ul>
-      <ul><i>contig-us-enter</i></ul>
-      <ul><i>contig-us-leave</i></ul>
-      the actual event names will be prefixed with
-      whatever actual tag name you use
-      <br><br>
-      again, by default, any state moves to the top
-      of the render order [simulating a z&#8209;index
-      move], when hovered over -
-      <i>contig&#8209;us</i> handles
-      all infinite-loop problems that arise from
-      appending an element out from under the pointer
-      <br><br>
-      <pre>
+  </div>
+  <div no-events>
+    <li>no&#8209;events</li>
+    the absence of z-index'ing in svg produces
+    a number of nearly intractable problems -
+    by default, <i>contig&#8209;us</i> creates event
+    handlers, then distributes custom events for
+    <ul><i>contig-us-click</i></ul>
+    <ul><i>contig-us-enter</i></ul>
+    <ul><i>contig-us-leave</i></ul>
+    the actual event names will be prefixed with
+    whatever actual tag name you use
+    <br><br>
+    again, by default, any state moves to the top
+    of the render order [simulating a z&#8209;index
+    move], when hovered over -
+    <i>contig&#8209;us</i> handles
+    all infinite-loop problems that arise from
+    appending an element out from under the pointer
+    <br><br>
+    <pre>
 
          no-events 
       </pre>
-      stops that event handling and dispatching,
-      and stops moving the states to the top
-    </div>
-    <br>
-    <div expect-encies style="color:var(--cool-color);width:100%;text-align:center;">
-      &middot; expectencies &middot;
-    </div>
-    <div patterns>
-      <i>contig&#8209;us</i> automatically
-      inserts any internal patterns into
-      the map's svg,
-      because it expects that you intend to use
-      <a href="pattern-master.js">pattern&#8209;master.js</a>
-      for pattern(), image(), or sketch() filling of the
-      svg state-shapes
-      <pre>
+    stops that event handling and dispatching,
+    and stops moving the states to the top
+  </div>
+  <br>
+  <div expect-encies style="color:var(--cool-color);width:100%;text-align:center;">
+    &middot; expectencies &middot;
+  </div>
+  <div patterns>
+    <i>contig&#8209;us</i> automatically
+    inserts any internal patterns into
+    the map's svg,
+    because it expects that you intend to use
+    <a href="pattern-master.js">pattern&#8209;master.js</a>
+    for pattern(), image(), or sketch() filling of the
+    svg state-shapes
+    <pre>
 
         &lt;contig-us&gt;
 
@@ -532,19 +532,19 @@
 
         &lt;/contig-us&gt;
       </pre>
-      again, this werks <i>with pattern-master.js</i>,
-      but generally, any svg tags inserted here,
-      including &lt;pattern&gt;'s,
-      will not function in the map, because of
-      namespaceURI conflicts
-    </div>
-    <div choropleth>
-      assuming you have a list of values to
-      display for each state, <i>contig-us</i>'s
-      <b>set(thing, from)</b> method
-      offers a choro-plethora of things to
-      set from a list
-      <pre>
+    again, this werks <i>with pattern-master.js</i>,
+    but generally, any svg tags inserted here,
+    including &lt;pattern&gt;'s,
+    will not function in the map, because of
+    namespaceURI conflicts
+  </div>
+  <div choropleth>
+    assuming you have a list of values to
+    display for each state, <i>contig-us</i>'s
+    <b>set(thing, from)</b> method
+    offers a choro-plethora of things to
+    set from a list
+    <pre>
 
         &lt;contig-us id="mapp"&gt;&lt;/contig-us&gt;
 
@@ -566,35 +566,35 @@
         &lt;/script&gt;
 
       </pre>
-    </div>
-    <div set-thing-from>
-      <i>set(thing, from)</i> expects every common
-      operation for an svg demographic|stats map
-      <br><br>
+  </div>
+  <div set-thing-from>
+    <i>set(thing, from)</i> expects every common
+    operation for an svg demographic|stats map
+    <br><br>
 
-      if you provide a list of {ID:value} pairs,
-      <i>contig-us</i> assumes you want to set the
-      inidcated <b>"thing"</b> to that value, for
-      each state in the list
-      <pre>
+    if you provide a list of {ID:value} pairs,
+    <i>contig-us</i> assumes you want to set the
+    inidcated <b>"thing"</b> to that value, for
+    each state in the list
+    <pre>
 
         mapp.set("stroke", {CA:"#909", NM:"#505"});
         // puts purple outlines on these two states
       </pre>
 
-      if, instead of a list,
-      you provide only a single value, that value
-      will be assigned to the <b>"thing"</b>,
-      for <i>every</i> state
-      <pre>
+    if, instead of a list,
+    you provide only a single value, that value
+    will be assigned to the <b>"thing"</b>,
+    for <i>every</i> state
+    <pre>
 
         mapp.set("fill-opacity", 0.5);
         // all states will be slightly see-thru
       </pre>
 
-      if the value you assign is precisely <i>null</i>,
-      that attribute will be deleted entirely
-      <pre>
+    if the value you assign is precisely <i>null</i>,
+    that attribute will be deleted entirely
+    <pre>
 
         mapp.set("data-bird", {
           CA: "condor", 
@@ -612,11 +612,11 @@
         // every state
       </pre>
 
-      if the value is <i>a function</i>, it gets
-      used as a callback, passing in each state
-      as an object, and setting <b>"thing"</b> for that
-      state to the returned value
-      <pre>
+    if the value is <i>a function</i>, it gets
+    used as a callback, passing in each state
+    as an object, and setting <b>"thing"</b> for that
+    state to the returned value
+    <pre>
 
         mapp.set("fill", (state) => {
 
@@ -631,30 +631,30 @@
         // ... except idaho
       </pre>
 
-    </div>
-    <div upset>
-      in general, <i>contig-us</i> will:
-      <ul>set things if they exist</ul>
-      <ul>create them if they don't</ul>
-      <ul>remove them if it's <i>null</i></ul>
+  </div>
+  <div upset>
+    in general, <i>contig-us</i> will:
+    <ul>set things if they exist</ul>
+    <ul>create them if they don't</ul>
+    <ul>remove them if it's <i>null</i></ul>
 
-      this is often known as the
-      <i>upset style</i> of programming
-    </div>
-    <div svg-attributes>
-      if the <b>"thing"</b> you're trying to set
-      is:<i>
-        fill, stroke, stroke-width,
-        fill-opacity, stroke-opacity,</i>
-      or just <i>opacity,</i>
-      <i>set(thing, from)</i>
-      will assume that you intend to set
-      an <i>svg attribute</i> of that state
-      <br><br>
-      if you attempt to set <i>data-*</i>
-      it will assume you are trying to set a
-      <i>data-attribute</i>
-      <pre>
+    this is often known as the
+    <i>upset style</i> of programming
+  </div>
+  <div svg-attributes>
+    if the <b>"thing"</b> you're trying to set
+    is:<i>
+      fill, stroke, stroke-width,
+      fill-opacity, stroke-opacity,</i>
+    or just <i>opacity,</i>
+    <i>set(thing, from)</i>
+    will assume that you intend to set
+    an <i>svg attribute</i> of that state
+    <br><br>
+    if you attempt to set <i>data-*</i>
+    it will assume you are trying to set a
+    <i>data-attribute</i>
+    <pre>
 
         mapp.set("fill", "white");
         mapp.set("stroke", "black");
@@ -670,43 +670,43 @@
         // will remove the data-bird attribute 
 
       </pre>
-    </div>
-    <div css-vars>
-      if the <b>"thing"</b> starts with
-      double-hyphens, it will be assumed to
-      refer to a &#8209;&#8209;css&#8209;var
-      and set that property in the state's style
-      <pre>
+  </div>
+  <div css-vars>
+    if the <b>"thing"</b> starts with
+    double-hyphens, it will be assumed to
+    refer to a &#8209;&#8209;css&#8209;var
+    and set that property in the state's style
+    <pre>
 
         mapp.set("--contig-us-ID-font", "1.5em");
         // will do style.setProperty() 
       </pre>
-    </div>
-    <div class-list>
-      if the <b>"thing"</b> is <i>class,</i> or
-      <i>classlist</i>, <i>set(thing, from)</i>
-      assumes you are trying to set, or unset,
-      a class, and will therefore, .toggle() it
-      <pre>
+  </div>
+  <div class-list>
+    if the <b>"thing"</b> is <i>class,</i> or
+    <i>classlist</i>, <i>set(thing, from)</i>
+    assumes you are trying to set, or unset,
+    a class, and will therefore, .toggle() it
+    <pre>
 
         mapp.set("class", {TX: "population"});
         // will toggle .population from the 
         // state's classlist, adding it if it 
         // isn't there, removing if it already is
       </pre>
-    </div>
-    <div captions>
-      every state has a <i>captions</i> area;
-      by default, the state's two-letter abbreviation
-      appears in the captions area, under the caption
-      handle "ID" [the <i>no-abbreviations</i>
-      attribute of the &lt;contig-us&gt; tag will
-      disable that automatic creation, while leaving
-      the captions area operational]
-      <br><br>
-      pass <i>set(thing, from)</i> a handle for the
-      caption, along with a values list
-      <pre>
+  </div>
+  <div captions>
+    every state has a <i>captions</i> area;
+    by default, the state's two-letter abbreviation
+    appears in the captions area, under the caption
+    handle "ID" [the <i>no-abbreviations</i>
+    attribute of the &lt;contig-us&gt; tag will
+    disable that automatic creation, while leaving
+    the captions area operational]
+    <br><br>
+    pass <i>set(thing, from)</i> a handle for the
+    caption, along with a values list
+    <pre>
 
         mapp.set("population", {
           TX: "32.8 mil",
@@ -718,57 +718,57 @@
         // area for each state 
       </pre>
 
-      as per usual, if the caption handle does not
-      exist, that caption will be created, and the
-      values assigned - if the handle does exist,
-      the values will overwrite the existing caption,
-      and if the value is <i>null</i>, that caption
-      will be removed entirely
-    </div>
-    <div summary>
-      that is to say, <i>set(thing, from)</i>
-      intuits what you intend to do from
-      the quality of the <b>"thing"</b>
+    as per usual, if the caption handle does not
+    exist, that caption will be created, and the
+    values assigned - if the handle does exist,
+    the values will overwrite the existing caption,
+    and if the value is <i>null</i>, that caption
+    will be removed entirely
+  </div>
+  <div summary>
+    that is to say, <i>set(thing, from)</i>
+    intuits what you intend to do from
+    the quality of the <b>"thing"</b>
+    <ul>
+      recognized svg attributes [fill, stroke, &c.]
+      &#8658; .setAttribute()
+    </ul>
+    <ul>
+      starts with "data&#8209;" &#8658; .setAttribute()
+    </ul>
+    <ul>
+      starts with "&#8209;&#8209;" &#8658; .setProperty()
+    </ul>
+    <ul>is class|list &#8658; classlist.toggle()</ul>
+    <ul>
+      don't recognize it? &#8658; must be a caption
       <ul>
-        recognized svg attributes [fill, stroke, &c.]
-        &#8658; .setAttribute()
+        no such caption &#8658; create it
       </ul>
       <ul>
-        starts with "data&#8209;" &#8658; .setAttribute()
+        caption exists &#8658; .textContent()
       </ul>
-      <ul>
-        starts with "&#8209;&#8209;" &#8658; .setProperty()
-      </ul>
-      <ul>is class|list &#8658; classlist.toggle()</ul>
-      <ul>
-        don't recognize it? &#8658; must be a caption
-        <ul>
-          no such caption &#8658; create it
-        </ul>
-        <ul>
-          caption exists &#8658; .textContent()
-        </ul>
-      </ul>
-      then intuits how you want to do it
-      by the quality of the <b>"from"</b>
-      <ul>iterable object &#8658; key.set(val)</ul>
-      <ul>just one item &#8658; set every state</ul>
-      <ul>is a function &#8658; use as callback(state)</ul>
+    </ul>
+    then intuits how you want to do it
+    by the quality of the <b>"from"</b>
+    <ul>iterable object &#8658; key.set(val)</ul>
+    <ul>just one item &#8658; set every state</ul>
+    <ul>is a function &#8658; use as callback(state)</ul>
 
-      and maintains the common theme
-      <ul>is it null &#8658; destroy it</ul>
-    </div>
-    <div for-each-state>
-      if you intend to do anything other than the
-      most common intuitive things, <i>contig-us</i>
-      proides one other build-in method,
-      <i>forEachState()</i>, that takes a callback,
-      passing in the complete state object;
-      combined with
-      <i>contig-us</i> existing in the LightDOM,
-      this method allows for complete destruction,
-      and or manipulation
-      <pre>
+    and maintains the common theme
+    <ul>is it null &#8658; destroy it</ul>
+  </div>
+  <div for-each-state>
+    if you intend to do anything other than the
+    most common intuitive things, <i>contig-us</i>
+    proides one other build-in method,
+    <i>forEachState()</i>, that takes a callback,
+    passing in the complete state object;
+    combined with
+    <i>contig-us</i> existing in the LightDOM,
+    this method allows for complete destruction,
+    and or manipulation
+    <pre>
 
         mapp.forEachState((state) => {
 
@@ -777,13 +777,13 @@
 
         });
       </pre>
-    </div>
-    <div caption-vars>
-      creating a caption creates
-      &#8208;&#8208;css&#8209;vars for styling
-      the size, and color, of the font for that
-      caption
-      <pre>
+  </div>
+  <div caption-vars>
+    creating a caption creates
+    &#8208;&#8208;css&#8209;vars for styling
+    the size, and color, of the font for that
+    caption
+    <pre>
 
         mapp.set(
           "population", 
@@ -803,15 +803,15 @@
           --contig-us-population-color: green;
         }
       </pre>
-    </div>
-    <div attr-data>
-      for css styling, all the svg elements
-      created by <i>contig-us</i> have
-      data-attributes midfixed with the tag-name,
-      and set equal to the state's two-letter
-      abbreviation
+  </div>
+  <div attr-data>
+    for css styling, all the svg elements
+    created by <i>contig-us</i> have
+    data-attributes midfixed with the tag-name,
+    and set equal to the state's two-letter
+    abbreviation
 
-      <pre>
+    <pre>
 
         [data-contig-us="HI"] { 
           /* the hawaii group &lt;g&gt;*/ 
@@ -840,13 +840,13 @@
           /* if one was created */
         }
       </pre>
-    </div>
-    <div script-id>
-      inside a script, any state can be referenced
-      by its ID; state objects have a few obvious
-      properties and one .getCaption(capName)
-      method
-      <pre>
+  </div>
+  <div script-id>
+    inside a script, any state can be referenced
+    by its ID; state objects have a few obvious
+    properties and one .getCaption(capName)
+    method
+    <pre>
 
         // properties: 
         // x -> center x-coord
@@ -865,22 +865,22 @@
         mapp.TX.shape.setAttribute("transform", "scale(0.5)");
         // will directly halve texas
       </pre>
-    </div>
-    <div event-s>
-      <i>contig-us</i> creates, by default,
-      prefixed custom events for,
-      <ul>contig-us-click</ul>
-      <ul>contig-us-enter</ul>
-      <ul>contig-us-leave</ul>
+  </div>
+  <div event-s>
+    <i>contig-us</i> creates, by default,
+    prefixed custom events for,
+    <ul>contig-us-click</ul>
+    <ul>contig-us-enter</ul>
+    <ul>contig-us-leave</ul>
 
-      and handles simulated z&#8209;index
-      re-ordering, placing the state of interest
-      at the top of the render order [the
-      <i>no-events</i> attribute will disable
-      these events and the re-ordering]
-      <br><br>
-      e.detail holds the state's object
-      <pre>
+    and handles simulated z&#8209;index
+    re-ordering, placing the state of interest
+    at the top of the render order [the
+    <i>no-events</i> attribute will disable
+    these events and the re-ordering]
+    <br><br>
+    e.detail holds the state's object
+    <pre>
 
         mapp.addEventListerner("contig-us-click", (e) => {
           console.log("flying over", e.detail.name);
@@ -894,15 +894,15 @@
           console.log("leaving las vegas");
         });
       </pre>
-    </div>
-    <div full-name>
-      this would
-      replace the state ID's with their full names,
-      display their population in a caption underneath
-      that,
-      and color the states ligher/darker shades
-      of purple based on population size
-      <pre>
+  </div>
+  <div full-name>
+    this would
+    replace the state ID's with their full names,
+    display their population in a caption underneath
+    that,
+    and color the states ligher/darker shades
+    of purple based on population size
+    <pre>
 
         // loop through every state
         mapp.forEachState((state) => {
@@ -970,456 +970,456 @@
 
 
       </pre>
-    </div>
   </div>
+</div>
 
-  <script type="module">
-    const log = console.log; // DEBUGG
+<script type="module">
+  const log = console.log; // DEBUGG
 
-    import rough from "./rough.ems.js";
-    globalThis.rough = rough;
-    import "./pattern-master.js";
-    import "./contig-us.js";
+  import rough from "./rough.ems.js";
+  globalThis.rough = rough;
+  import "./pattern-master.js";
+  import "./contig-us.js";
 
-    class Stat {
-      static allStats = [];
-      static curIndex = 0;
+  class Stat {
+    static allStats = [];
+    static curIndex = 0;
 
-      static get curStat() {
-        return this.allStats[this.curIndex];
-      }
-
-      static nextStat() {
-        this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
-      }
-
-      // #region formatters
-      static formatInteger = value => Math.round(value);
-
-      static formatPercent = value => `${value.toFixed(1)}%`;
-
-      static formatHalf = value => {
-        const rounded = Math.round(value * 2) / 2;
-
-        return Number.isInteger(rounded)
-          ? `${rounded}`
-          : `${Math.floor(rounded)}½`;
-      };
-
-      static formatMillions = value => `${(value / 1_000_000).toFixed(2)} million`;
-
-      static formatMoney = value => new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(value);
-
-      static formatFeetInches(value) {
-        const totalInches = Math.round(value);
-        const feet = Math.floor(totalInches / 12);
-        const inches = totalInches % 12;
-        return `${feet}'${inches}"`;
-      }
-      // #endregion
-
-      // #region renderers
-      static renderDefault = ({ state, per, stat, valsList }) => {
-        state.group.style.setProperty("--min-scale", 1);
-
-        if (Math.random() * 800 > 799 &&
-          !state.caption.hasAttribute("data-contig-us-placement")) {
-          valsList[state.id] = "has gone plaid";
-          return "url(#plaid)";
-        }
-
-        const val = 10 + Math.round(per * 40);
-        valsList[state.id] = stat.getValue(per);
-
-        return `hsl(var(--cool-hue),80%,${val}%)`;
-      };
-
-      static renderBinary = ({ state, per, stat, valsList }) => {
-        state.group.style.setProperty("--min-scale", 1);
-
-        const val = per > 0.5 ? 10 : 40;
-        valsList[state.id] = stat.getValue(per);
-
-        return `hsl(var(--cool-hue),80%,${val}%)`;
-      };
-
-      static renderResize = ({ state, per, stat, valsList }) => {
-        valsList[state.id] = stat.getValue(per);
-
-        state.group.style.setProperty("--min-scale", 0.4 + per * 0.7);
-
-        return `hsl(var(--cool-hue),80%,${10 + 40 * per}%)`;
-      };
-      // #endregion
-
-      constructor({
-        name,
-        comment = "",
-        min = 0,
-        max = 100,
-        formatter = Stat.formatPercent,
-        renderer = Stat.renderDefault,
-        units = "",
-      } = {}) {
-        this.name = name;
-        this.comment = comment;
-        this.min = min;
-        this.max = max;
-        this.range = max - min;
-        this.formatter = formatter;
-        this.renderer = renderer;
-        this.units = units;
-
-        Stat.allStats.push(this);
-
-      }
-
-      render(context) {
-        context.state.group.style.setProperty("--min-scale", 1);
-
-        return this.renderer({
-          ...context,
-          stat: this,
-        });
-      }
-
-      getValue(per) {
-        const position = Math.max(0, Math.min(1, per));
-        const value = this.min + this.range * position;
-        return this.formatter(value) + this.units;
-      }
+    static get curStat() {
+      return this.allStats[this.curIndex];
     }
 
-    class RandomHue {
-      constructor(name, ranges) {
-        let totalWeight = 0;
-
-        const weightedRanges = ranges.map(([min, max, weight]) => {
-          totalWeight += weight;
-          return { min, dif: max - min, limit: totalWeight };
-        });
-
-        Object.defineProperty(RandomHue, name, {
-          configurable: false,
-          get() {
-            const pick = Math.random() * totalWeight;
-
-            for (const { min, dif, limit } of weightedRanges) {
-              if (pick < limit) return min + Math.random() * (dif);
-            }
-          },
-        });
-      }
+    static nextStat() {
+      this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
     }
 
-    new RandomHue("fill", [
-      [345, 360, 3],
-      [0, 20, 3],
-      [20, 45, 1],
-      [270, 300, 3],
-      [200, 250, 1],
-      [80, 160, 0.2],
-    ]);
+    // #region formatters
+    static formatInteger = value => Math.round(value);
 
-    // #region faque stats
+    static formatPercent = value => `${value.toFixed(1)}%`;
 
-    new Stat({
-      name: "home ownership",
-      comment: `
+    static formatHalf = value => {
+      const rounded = Math.round(value * 2) / 2;
+
+      return Number.isInteger(rounded)
+        ? `${rounded}`
+        : `${Math.floor(rounded)}½`;
+    };
+
+    static formatMillions = value => `${(value / 1_000_000).toFixed(2)} million`;
+
+    static formatMoney = value => new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(value);
+
+    static formatFeetInches(value) {
+      const totalInches = Math.round(value);
+      const feet = Math.floor(totalInches / 12);
+      const inches = totalInches % 12;
+      return `${feet}'${inches}"`;
+    }
+    // #endregion
+
+    // #region renderers
+    static renderDefault = ({ state, per, stat, valsList }) => {
+      state.group.style.setProperty("--min-scale", 1);
+
+      if (Math.random() * 800 > 799 &&
+        !state.caption.hasAttribute("data-contig-us-placement")) {
+        valsList[state.id] = "has gone plaid";
+        return "url(#plaid)";
+      }
+
+      const val = 10 + Math.round(per * 40);
+      valsList[state.id] = stat.getValue(per);
+
+      return `hsl(var(--cool-hue),80%,${val}%)`;
+    };
+
+    static renderBinary = ({ state, per, stat, valsList }) => {
+      state.group.style.setProperty("--min-scale", 1);
+
+      const val = per > 0.5 ? 10 : 40;
+      valsList[state.id] = stat.getValue(per);
+
+      return `hsl(var(--cool-hue),80%,${val}%)`;
+    };
+
+    static renderResize = ({ state, per, stat, valsList }) => {
+      valsList[state.id] = stat.getValue(per);
+
+      state.group.style.setProperty("--min-scale", 0.4 + per * 0.6);
+
+      return `hsl(var(--cool-hue),80%,${10 + 40 * per}%)`;
+    };
+    // #endregion
+
+    constructor({
+      name,
+      comment = "",
+      min = 0,
+      max = 100,
+      formatter = Stat.formatPercent,
+      renderer = Stat.renderDefault,
+      units = "",
+    } = {}) {
+      this.name = name;
+      this.comment = comment;
+      this.min = min;
+      this.max = max;
+      this.range = max - min;
+      this.formatter = formatter;
+      this.renderer = renderer;
+      this.units = units;
+
+      Stat.allStats.push(this);
+
+    }
+
+    render(context) {
+      context.state.group.style.setProperty("--min-scale", 1);
+
+      return this.renderer({
+        ...context,
+        stat: this,
+      });
+    }
+
+    getValue(per) {
+      const position = Math.max(0, Math.min(1, per));
+      const value = this.min + this.range * position;
+      return this.formatter(value) + this.units;
+    }
+  }
+
+  class RandomHue {
+    constructor(name, ranges) {
+      let totalWeight = 0;
+
+      const weightedRanges = ranges.map(([min, max, weight]) => {
+        totalWeight += weight;
+        return { min, dif: max - min, limit: totalWeight };
+      });
+
+      Object.defineProperty(RandomHue, name, {
+        configurable: false,
+        get() {
+          const pick = Math.random() * totalWeight;
+
+          for (const { min, dif, limit } of weightedRanges) {
+            if (pick < limit) return min + Math.random() * (dif);
+          }
+        },
+      });
+    }
+  }
+
+  new RandomHue("fill", [
+    [345, 360, 3],
+    [0, 20, 3],
+    [20, 45, 1],
+    [270, 300, 3],
+    [200, 250, 1],
+    [80, 160, 0.2],
+  ]);
+
+  // #region faque stats
+
+  new Stat({
+    name: "home ownership",
+    comment: `
         percent of people living in gated communitites
       `,
-      min: 4,
-      max: 65,
-    });
+    min: 4,
+    max: 65,
+  });
 
-    new Stat({
-      name: "income",
-      comment: "average annual salary per household",
-      min: 18_000,
-      max: 352_000,
-      formatter: Stat.formatMoney,
-    });
+  new Stat({
+    name: "income",
+    comment: "average annual salary per household",
+    min: 18_000,
+    max: 352_000,
+    formatter: Stat.formatMoney,
+  });
 
-    new Stat({
-      name: "pumpkin pie",
-      comment: `
+  new Stat({
+    name: "pumpkin pie",
+    comment: `
       number of whole pumpkins eaten, 
       yearly, between the first of november
       and the eighth of january,
       by people over the age of five 
       `,
-      min: 0,
-      max: 6,
-      units: " lushious pumpkins",
-      formatter: value => Math.round(value)
+    min: 0,
+    max: 6,
+    units: " lushious pumpkins",
+    formatter: value => Math.round(value)
 
-    })
+  })
 
-    new Stat({
-      name: "age at first marriage",
-      comment: `
+  new Stat({
+    name: "age at first marriage",
+    comment: `
       you rationalized why this stat could possibly
       be true
       `,
-      min: 12,
-      max: 40,
-      formatter: Stat.formatHalf,
-      units: " yrs"
-    });
+    min: 12,
+    max: 40,
+    formatter: Stat.formatHalf,
+    units: " yrs"
+  });
 
-    new Stat({
-      name: "height of men",
-      comment: `
+  new Stat({
+    name: "height of men",
+    comment: `
         the approximate height, in feet and inches,
         of the average, never-married, adult male
         user of an online dating app
       `,
-      min: 58,
-      max: 82,
-      formatter: Stat.formatFeetInches
-    });
+    min: 58,
+    max: 82,
+    formatter: Stat.formatFeetInches
+  });
 
-    new Stat({
-      name: "size matters",
-      comment: `
+  new Stat({
+    name: "size matters",
+    comment: `
         mode dress size of female users of online 
         dating apps, between the ages of 
         sixteen and seventy-six, of any historical 
         relationship status
         [single/divorced/never-married]
       `,
-      min: 0,
-      max: 30,
-      formatter: value => `size: ${Math.round(value / 2) * 2}`,
-      renderer: Stat.renderResize,
-    });
+    min: 0,
+    max: 30,
+    formatter: value => `size: ${Math.round(value / 2) * 2}`,
+    renderer: Stat.renderResize,
+  });
 
-    new Stat({
-      name: "octogenarians",
-      comment: "number of people over the speed limit",
-      min: 300_000,
-      max: 2_000_000,
-      formatter: Stat.formatMillions,
-    });
+  new Stat({
+    name: "octogenarians",
+    comment: "number of people over the speed limit",
+    min: 300_000,
+    max: 2_000_000,
+    formatter: Stat.formatMillions,
+  });
 
-    new Stat({
-      name: "election results",
-      comment: `
+  new Stat({
+    name: "election results",
+    comment: `
       locations of all your favorite echo chambres
       `,
-      min: 0,
-      max: 1,
-      formatter: value => value < 0.5 ? "Good Guys" : "Bad Guys",
-      renderer: Stat.renderBinary,
-    });
+    min: 0,
+    max: 1,
+    formatter: value => value < 0.5 ? "Good Guys" : "Bad Guys",
+    renderer: Stat.renderBinary,
+  });
 
-    new Stat({
-      name: "billion heirs",
-      comment: `
+  new Stat({
+    name: "billion heirs",
+    comment: `
         number of people who have inherited at least 
         one billion dollars of wealth, without ever 
         having generated any personal income
       `,
-      min: 0,
-      max: 8,
-      formatter: Stat.formatInteger,
-      renderer: Stat.renderResize,
-      units: " heirs",
-    });
+    min: 0,
+    max: 8,
+    formatter: Stat.formatInteger,
+    renderer: Stat.renderResize,
+    units: " heirs",
+  });
 
-    new Stat({
-      name: "is new mexico",
-      min: 0,
-      max: 10,
-      comment: `
+  new Stat({
+    name: "is new mexico",
+    min: 0,
+    max: 10,
+    comment: `
         chances out of ten that this is
         the state of new mexico
       `,
-      formatter: value => `${value}/10`,
-      renderer: ({ state, stat, valsList }) => {
-        const val =
-          state.id === "NM" ? 1 :
-            state.id === "WV" ? 0.4 : 0;
+    formatter: value => `${value}/10`,
+    renderer: ({ state, stat, valsList }) => {
+      const val =
+        state.id === "NM" ? 1 :
+          state.id === "WV" ? 0.4 : 0;
 
-        valsList[state.id] = stat.getValue(val);
+      valsList[state.id] = stat.getValue(val);
 
-        // const scale = val ? 1 : 0.2;
-        // state.group.style.setProperty("--min-scale", scale);
+      // const scale = val ? 1 : 0.2;
+      // state.group.style.setProperty("--min-scale", scale);
 
-        return `hsl(var(--cool-hue),80%,${10 + 40 * val}%)`;
-      },
-    });
+      return `hsl(var(--cool-hue),80%,${10 + 40 * val}%)`;
+    },
+  });
 
-    new Stat({
-      name: "h.s. diploma",
-      comment: `
+  new Stat({
+    name: "h.s. diploma",
+    comment: `
         number of people, with at least a 
         high school diploma, who were never
         invited to prom
       `,
-      min: 1_000_000,
-      max: 30_000_000,
-      formatter: Stat.formatMillions,
-    });
+    min: 1_000_000,
+    max: 30_000_000,
+    formatter: Stat.formatMillions,
+  });
 
-    new Stat({
-      name: "student debt",
-      comment: `
+  new Stat({
+    name: "student debt",
+    comment: `
         average lifetime expenditure on artisanal 
         sourdough and cast-iron skillets
       `,
-      min: 450,
-      max: 68_000,
-      formatter: Stat.formatMoney,
-    });
+    min: 450,
+    max: 68_000,
+    formatter: Stat.formatMoney,
+  });
 
-    new Stat({
-      name: "feature fiction",
-      comment: `
+  new Stat({
+    name: "feature fiction",
+    comment: `
         frequency of mentions of this state's name
         in novels, dialog of major motion pictures,
         or network television programes,
         released in the last year
       `,
-      min: 0,
-      max: 30,
-      formatter: (v) => v.toFixed(0),
-      renderer: Stat.renderResize,
-      units: "/100,000 wds",
-    });
+    min: 0,
+    max: 30,
+    formatter: (v) => v.toFixed(0),
+    renderer: Stat.renderResize,
+    units: "/100,000 wds",
+  });
 
-    new Stat({
-      name: "personal space",
-      comment: `
+  new Stat({
+    name: "personal space",
+    comment: `
         minimum acceptable distance between two strangers 
         waiting at an otherwise empty bus stop
       `,
-      min: 24,
-      max: 144,
-      formatter: Stat.formatFeetInches,
-    });
+    min: 24,
+    max: 144,
+    formatter: Stat.formatFeetInches,
+  });
 
-    new Stat({
-      name: "tomato fruit",
-      comment: `
+  new Stat({
+    name: "tomato fruit",
+    comment: `
         whether the state legislature officially 
         classifies the tomato as a fruit or vegetable
       `,
-      min: 0,
-      max: 1,
-      formatter: value => value > 0.5 ? "Fruit" : "Vegetable",
-      renderer: Stat.renderBinary,
-    });
+    min: 0,
+    max: 1,
+    formatter: value => value > 0.5 ? "Fruit" : "Vegetable",
+    renderer: Stat.renderBinary,
+  });
 
-    new Stat({
-      name: "missing children",
-      comment: `
+  new Stat({
+    name: "missing children",
+    comment: `
         total number of plastic food containers
         currently separated from their matching lids
       `,
-      min: 500_000,
-      max: 14_000_000,
-      formatter: Stat.formatMillions,
-    });
+    min: 500_000,
+    max: 14_000_000,
+    formatter: Stat.formatMillions,
+  });
 
-    new Stat({
-      name: "polka dots",
-      comment: `
+  new Stat({
+    name: "polka dots",
+    comment: `
         diameter of average polka dot in the state
       `,
-      min: 2,
-      max: 5,
-      formatter: v => v.toFixed(2),
-      renderer: ({ state, per, stat, valsList }) => {
-        valsList[state.id] = stat.getValue(per);
-        return `pat(dots,3,${0.25 + per * 2},#333,var(--cool-color))`;
-      },
-      units: "cm",
-    });
+    min: 2,
+    max: 5,
+    formatter: v => v.toFixed(2),
+    renderer: ({ state, per, stat, valsList }) => {
+      valsList[state.id] = stat.getValue(per);
+      return `pat(dots,3,${0.25 + per * 2},#333,var(--cool-color))`;
+    },
+    units: "cm",
+  });
 
-    new Stat({
-      name: "elephants/room",
-      comment: `
+  new Stat({
+    name: "elephants/room",
+    comment: `
         limit to number of elephants in room,
         rounded to the nearest half elephant
       `,
-      min: 1,
-      max: 7,
-      formatter: Stat.formatHalf,
-      units: " elephants",
-    });
+    min: 1,
+    max: 7,
+    formatter: Stat.formatHalf,
+    units: " elephants",
+  });
 
-    new Stat({
-      name: "tennessee fallout",
-      comment: `
+  new Stat({
+    name: "tennessee fallout",
+    comment: `
         proximity exposure from 
         the great tennessee blast,
         measured in nashvilles per weekend
       `,
-      min: 10,
-      max: 40,
-      formatter: value => value.toFixed(1),
-      renderer: ({ state, stat, valsList, mapp }) => {
-        if (state.id === "TN") {
-          valsList.TN = "total devastation";
-          return `hsl(var(--cool-hue),80%,60%)`;
-        }
+    min: 10,
+    max: 40,
+    formatter: value => value.toFixed(1),
+    renderer: ({ state, stat, valsList, mapp }) => {
+      if (state.id === "TN") {
+        valsList.TN = "total devastation";
+        return `hsl(var(--cool-hue),80%,60%)`;
+      }
 
-        const dist = Math.hypot(
-          state.x - mapp.TN.x,
-          state.y - mapp.TN.y
-        );
+      const dist = Math.hypot(
+        state.x - mapp.TN.x,
+        state.y - mapp.TN.y
+      );
 
-        const closeness = Math.max(0, 1 - dist / 400);
+      const closeness = Math.max(0, 1 - dist / 400);
 
-        valsList[state.id] = stat.getValue(closeness);
+      valsList[state.id] = stat.getValue(closeness);
 
-        return `hsl(var(--cool-hue),80%,${10 + 40 * closeness}%)`;
-      },
-      units: " NshVlls/Wknd"
+      return `hsl(var(--cool-hue),80%,${10 + 40 * closeness}%)`;
+    },
+    units: " NshVlls/Wknd"
+  });
+  // #endregion
+
+  const mapp = document.getElementById("mapperoo");
+  const demo_stat = document.getElementById("demo_stat");
+  const demo_name = document.getElementById("demo_name");
+  const demo_info = document.getElementById("demo_info");
+  const valsList = {};
+
+  mapp.DC.group.style.transformOrigin = "8px 8px"
+
+  demo_stat.addEventListener("click", (e) => {
+    mapp.addEventListener("contig-us-enter", (e) => {
+      demo_name.textContent = e.detail.name;
+      demo_info.textContent = valsList[e.detail.id];
     });
-    // #endregion
+  }, { once: true });
 
-    const mapp = document.getElementById("mapperoo");
-    const demo_stat = document.getElementById("demo_stat");
-    const demo_name = document.getElementById("demo_name");
-    const demo_info = document.getElementById("demo_info");
-    const valsList = {};
+  demo_stat.addEventListener("click", (e) => {
 
-    mapp.DC.group.style.transformOrigin = "8px 8px"
+    demo_stat.textContent = Stat.curStat.name;
+    demo_name.textContent = "";
+    demo_info.textContent = "";
+    demo_comment.textContent = Stat.curStat.comment;
 
-    demo_stat.addEventListener("click", (e) => {
-      mapp.addEventListener("contig-us-enter", (e) => {
-        demo_name.textContent = e.detail.name;
-        demo_info.textContent = valsList[e.detail.id];
+    document.body.style.setProperty("--cool-hue", RandomHue.fill);
+
+    mapp.set("fill", (state) => {
+      return Stat.curStat.render({
+        state,
+        per: Math.random(),
+        valsList,
+        mapp,
       });
-    }, { once: true });
-
-    demo_stat.addEventListener("click", (e) => {
-
-      demo_stat.textContent = Stat.curStat.name;
-      demo_name.textContent = "";
-      demo_info.textContent = "";
-      demo_comment.textContent = Stat.curStat.comment;
-
-      document.body.style.setProperty("--cool-hue", RandomHue.fill);
-
-      mapp.set("fill", (state) => {
-        return Stat.curStat.render({
-          state,
-          per: Math.random(),
-          valsList,
-          mapp,
-        });
-      });
-
-      Stat.nextStat();
     });
 
-  </script>
+    Stat.nextStat();
+  });
+
+</script>
 </body>
 
 </html>
