@@ -834,8 +834,10 @@
       </pre>
     </div>
     <div script-id>
-      inside a script, any state can be referenced by its ID; state objects
-      have a few obvious properties and one .getCaption(capName) method
+      inside a script, any state can be referenced by its ID,
+      [include the full-border whose ID is "US"];
+      state objects have a few obvious properties
+      and one .getCaption(capName) method
       <pre>
 
         // properties: 
@@ -854,6 +856,9 @@
 
         mapp.TX.shape.setAttribute("transform", "scale(0.5)");
         // will directly halve texas
+
+        mapp.US.shape.setAttribute("fill", "green");
+        // "US" is the ID of the full-border
       </pre>
     </div>
     <div event-s>
@@ -971,9 +976,41 @@
     import "./pattern-master.js";
     import "./contig-us.js";
 
+    class RandomHue {
+      constructor(name, ranges) {
+        let totalWeight = 0;
+
+        const weightedRanges = ranges.map(([min, max, weight]) => {
+          totalWeight += weight;
+          return { min, dif: max - min, limit: totalWeight };
+        });
+
+        Object.defineProperty(RandomHue, name, {
+          configurable: false,
+          get() {
+            const pick = Math.random() * totalWeight;
+
+            for (const { min, dif, limit } of weightedRanges) {
+              if (pick < limit) return min + Math.random() * dif;
+            }
+          },
+        });
+      }
+    }
+
+    new RandomHue("fill", [
+      [345, 360, 3],
+      [0, 20, 3],
+      [20, 45, 1],
+      [270, 300, 3],
+      [200, 250, 1],
+      [80, 160, 0.2],
+    ]);
+
     class Stat {
       static allStats = [];
       static curIndex = 0;
+      static valsList = {};
 
       static get curStat() {
         return this.allStats[this.curIndex];
@@ -981,6 +1018,35 @@
 
       static nextStat() {
         this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
+      }
+
+      static stateAreas = new Map();
+      static baseArea = 0;
+
+      static bbox(map) {
+        this.stateAreas.clear();
+        let totalArea = 0;
+        let count = 0;
+
+        map.forEachState((s) => {
+          const { height = 0, width = 0 } = s.shape.getBBox() ?? {};
+          const area = height * width;
+
+          this.stateAreas.set(s.id, area);
+
+          if (area > 0) {
+            totalArea += area;
+            count += 1;
+          }
+
+        });
+
+        this.baseArea = Math.min(...this.stateAreas.values());
+        log(
+          Math.min(...this.stateAreas.values()),
+          Math.max(...this.stateAreas.values()),
+        )
+
       }
 
       // #region formatters
@@ -1014,7 +1080,7 @@
       // #endregion
 
       // #region renderers
-      static renderDefault = ({ state, per, stat, valsList }) => {
+      static renderDefault = ({ state, per, stat }) => {
         state.group.style.setProperty("--min-scale", 1);
 
         if (
@@ -1026,27 +1092,26 @@
         }
 
         const val = 10 + Math.round(per * 40);
-        valsList[state.id] = stat.getValue(per);
+        Stat.valsList[state.id] = stat.getValue(per);
 
         return `hsl(var(--cool-hue),80%,${val}%)`;
       };
 
-      static renderBinary = ({ state, per, stat, valsList }) => {
+      static renderBinary = ({ state, per, stat }) => {
         state.group.style.setProperty("--min-scale", 1);
 
         const val = per > 0.5 ? 10 : 40;
-        valsList[state.id] = stat.getValue(per);
+        Stat.valsList[state.id] = stat.getValue(per);
 
         return `hsl(var(--cool-hue),80%,${val}%)`;
       };
 
-      static renderResize = ({ state, per, stat, valsList }) => {
-        valsList[state.id] = stat.getValue(per);
-
+      static renderResize = ({ state, per, stat }) => {
+        Stat.valsList[state.id] = stat.getValue(per);
         state.group.style.setProperty("--min-scale", 0.4 + per * 0.6);
-
         return `hsl(var(--cool-hue),80%,${10 + 40 * per}%)`;
       };
+
       // #endregion
 
       constructor({
@@ -1086,37 +1151,6 @@
       }
     }
 
-    class RandomHue {
-      constructor(name, ranges) {
-        let totalWeight = 0;
-
-        const weightedRanges = ranges.map(([min, max, weight]) => {
-          totalWeight += weight;
-          return { min, dif: max - min, limit: totalWeight };
-        });
-
-        Object.defineProperty(RandomHue, name, {
-          configurable: false,
-          get() {
-            const pick = Math.random() * totalWeight;
-
-            for (const { min, dif, limit } of weightedRanges) {
-              if (pick < limit) return min + Math.random() * dif;
-            }
-          },
-        });
-      }
-    }
-
-    new RandomHue("fill", [
-      [345, 360, 3],
-      [0, 20, 3],
-      [20, 45, 1],
-      [270, 300, 3],
-      [200, 250, 1],
-      [80, 160, 0.2],
-    ]);
-
     // #region faque stats
 
     new Stat({
@@ -1148,6 +1182,7 @@
       max: 6,
       units: " lushious pumpkins",
       formatter: (value) => Math.round(value),
+      renderer: Stat.renderResize,
     });
 
     new Stat({
@@ -1231,10 +1266,10 @@
         the state of new mexico
       `,
       formatter: (value) => `${value}/10`,
-      renderer: ({ state, stat, valsList }) => {
+      renderer: ({ state, stat }) => {
         const val = state.id === "NM" ? 1 : state.id === "WV" ? 0.4 : 0;
 
-        valsList[state.id] = stat.getValue(val);
+        Stat.valsList[state.id] = stat.getValue(val);
 
         // const scale = val ? 1 : 0.2;
         // state.group.style.setProperty("--min-scale", scale);
@@ -1323,8 +1358,8 @@
       min: 2,
       max: 5,
       formatter: (v) => v.toFixed(2),
-      renderer: ({ state, per, stat, valsList }) => {
-        valsList[state.id] = stat.getValue(per);
+      renderer: ({ state, per, stat }) => {
+        Stat.valsList[state.id] = stat.getValue(per);
         return `pat(dots,3,${0.25 + per * 2},#333,var(--cool-color))`;
       },
       units: "cm",
@@ -1352,9 +1387,9 @@
       min: 10,
       max: 40,
       formatter: (value) => value.toFixed(1),
-      renderer: ({ state, stat, valsList, mapp }) => {
+      renderer: ({ state, stat, mapp }) => {
         if (state.id === "TN") {
-          valsList.TN = "total devastation";
+          Stat.valsList.TN = "total devastation";
           return `hsl(var(--cool-hue),80%,60%)`;
         }
 
@@ -1362,7 +1397,7 @@
 
         const closeness = Math.max(0, 1 - dist / 400);
 
-        valsList[state.id] = stat.getValue(closeness);
+        Stat.valsList[state.id] = stat.getValue(closeness);
 
         return `hsl(var(--cool-hue),80%,${10 + 40 * closeness}%)`;
       },
@@ -1374,9 +1409,10 @@
     const demo_stat = document.getElementById("demo_stat");
     const demo_name = document.getElementById("demo_name");
     const demo_info = document.getElementById("demo_info");
-    const valsList = {};
 
     mapp.DC.group.style.transformOrigin = "8px 8px";
+
+    Stat.bbox(mapp);
 
     mapp.addEventListener("dblclick", (_) => {
       document.body.style.setProperty("--cool-hue", RandomHue.fill);
@@ -1388,7 +1424,7 @@
       (e) => {
         mapp.addEventListener("contig-us-enter", (e) => {
           demo_name.textContent = e.detail.name;
-          demo_info.textContent = valsList[e.detail.id];
+          demo_info.textContent = Stat.valsList[e.detail.id];
         });
       },
       { once: true },
@@ -1406,7 +1442,6 @@
         return Stat.curStat.render({
           state,
           per: Math.random(),
-          valsList,
           mapp,
         });
       });

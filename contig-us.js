@@ -157,6 +157,10 @@ class State {
 
     this.fob.append(this.caption);
     this.group.append(this.shape, this.fob);
+
+    const { width = 0, height = 0 } = this.shape.getBBox?.() ?? {};
+    this.area = width * height;
+
   }
 
   getCaption(capName) {
@@ -309,43 +313,40 @@ class ContigUS extends HTMLElement {
       const key = thing.replace(/[^A-Za-z0-9_-]/g, "");
       const handler = key.startsWith("--")
         ? (s, v) =>
-            v == null
-              ? s.group.style.removeProperty(key)
-              : s.group.style.setProperty(key, v)
-        : /^(?:(?:fill|stroke)(?:-width|-opacity)?|opacity|transform|data-[\w-]+)$/.test(
-              key,
-            )
+          v == null
+            ? s.group.style.removeProperty(key)
+            : s.group.style.setProperty(key, v)
+        : /^(?:(?:fill|stroke)(?:-width|-opacity)?|opacity|transform|data-[\w-]+)$/.test(key)
           ? (s, v) =>
-              v == null
-                ? s.group.removeAttribute(key)
-                : s.group.setAttribute(key, v)
+            v == null
+              ? s.group.removeAttribute(key)
+              : s.group.setAttribute(key, v)
           : /^(?:scale|translate)$/.test(key)
-            ? (s, v) => {
-                if (v == null) return s.group.removeAttribute("transform");
-                const clean = String(v).replace(/px/gi, "");
-                s.group.setAttribute("transform", `${key}(${clean})`);
-              }
+            ? (s, v) =>
+              v == null
+                ? s.group.removeAttribute("transform")
+                : s.group.setAttribute("transform", `${key}(${String(v).replace(/px/gi, "")})`)
             : /^class(from)?$/i.test(key)
               ? (s, v) => v && s.group.classfrom.toggle(v)
               : (s, v) => {
-                  let el = s.caps[key];
-                  if (v == null) return (el?.remove(), delete s.caps[key]);
-                  if (!el) {
-                    el = s.caps[key] = makeTag({
-                      div: {
-                        [`data-${tagName}-${key}`]: s.id,
-                        style: `
+                let el = s.caps[key];
+                if (v == null) return (el?.remove(), delete s.caps[key]);
+                if (!el) {
+                  el = s.caps[key] = makeTag({
+                    div: {
+                      [`data-${tagName}-${key}`]: s.id,
+                      style: `
                         transform-origin:${s.x}px ${s.y}px;
                         text-align:center;
                         white-space:pre;
                         font-size:var(--${tagName}-${key}-size, inherit);
                         color:var(--${tagName}-${key}-color, inherit)`,
-                      },
-                    });
-                    s.caption.append(el);
-                  }
-                  el.textContent = v;
-                };
+                    },
+                  });
+                  s.caption.append(el);
+                }
+                el.textContent = v;
+              };
 
       if (from && typeof from === "object") {
         const entries =
@@ -372,17 +373,17 @@ class ContigUS extends HTMLElement {
       ids == null
         ? [...this.#allStates.values()].filter((s) => !/DC|US/.test(s.id))
         : String(ids)
-            .split(/[,\s]+/)
-            .filter((id) => this.#allStates.has(id))
-            .map((id) => this.#allStates.get(id));
+          .split(/[,\s]+/)
+          .filter((id) => this.#allStates.has(id))
+          .map((id) => this.#allStates.get(id));
 
     if (ids !== this.getAttribute("show-states")) {
       ids == null
         ? this.removeAttribute("show-states")
         : this.setAttribute(
-            "show-states",
-            Array.isArray(ids) ? ids.join(" ") : ids,
-          );
+          "show-states",
+          Array.isArray(ids) ? ids.join(" ") : ids,
+        );
     }
 
     this.#holder.replaceChildren(...this.#stateList.map((s) => s.group));
