@@ -1042,10 +1042,6 @@
         });
 
         this.baseArea = Math.min(...this.stateAreas.values());
-        log(
-          Math.min(...this.stateAreas.values()),
-          Math.max(...this.stateAreas.values()),
-        )
 
       }
 
@@ -1087,7 +1083,7 @@
           Math.random() * 800 > 799 &&
           !state.caption.hasAttribute("data-contig-us-placement")
         ) {
-          valsList[state.id] = "has gone plaid";
+          Stat.valsList[state.id] = "has gone plaid";
           return "url(#plaid)";
         }
 
@@ -1267,14 +1263,11 @@
       `,
       formatter: (value) => `${value}/10`,
       renderer: ({ state, stat }) => {
-        const val = state.id === "NM" ? 1 : state.id === "WV" ? 0.4 : 0;
+        const per = state.id === "NM" ? 1 : state.id === "WV" ? 0.4 : 0;
 
-        Stat.valsList[state.id] = stat.getValue(val);
+        Stat.valsList[state.id] = stat.getValue(per);
 
-        // const scale = val ? 1 : 0.2;
-        // state.group.style.setProperty("--min-scale", scale);
-
-        return `hsl(var(--cool-hue),80%,${10 + 40 * val}%)`;
+        return `hsl(var(--cool-hue),80%,${10 + per * 40}%)`;
       },
     });
 
