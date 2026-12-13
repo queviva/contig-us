@@ -70,7 +70,9 @@ const makeTag = (vals) => {
       : document.createElementNS("http://www.w3.org/2000/svg", tag);
 
   for (const [key, val] of Object.entries(atts)) {
-    key.startsWith("--") ? tag.style.setProperty(key, val) : tag.setAttribute(key, val);
+    key.startsWith("--")
+      ? tag.style.setProperty(key, val)
+      : tag.setAttribute(key, val);
   }
 
   return tag;
@@ -78,7 +80,11 @@ const makeTag = (vals) => {
 
 const dispatch = (obj, event, state) => {
   obj.dispatchEvent(
-    new CustomEvent(`${tagName}-${event}`, { detail: state, bubbles: true, composed: true }),
+    new CustomEvent(`${tagName}-${event}`, {
+      detail: state,
+      bubbles: true,
+      composed: true,
+    }),
   );
 };
 
@@ -132,7 +138,9 @@ class State {
     this.caption = makeTag({
       div: {
         [`data-${tagName}-caption`]: id,
-        ...(/HI|DC|DE|MD/.test(id) && { [`data-${tagName}-placement`]: "outside" }),
+        ...(/HI|DC|DE|MD/.test(id) && {
+          [`data-${tagName}-placement`]: "outside",
+        }),
         style: `
           display: flex;
           flex-direction: column;
@@ -217,7 +225,9 @@ class ContigUS extends HTMLElement {
       const atts = { fill: "none", [`data-${tagName}-border`]: "US" };
       const tmp = this.getAttribute("us-border") ?? "";
 
-      for (const token of tmp.split(/(?:\s*,\s*|\s+)(?![^()]*\))/).filter(Boolean)) {
+      for (const token of tmp
+        .split(/(?:\s*,\s*|\s+)(?![^()]*\))/)
+        .filter(Boolean)) {
         if (token.toLowerCase() === "top") {
           zindex = "append";
         } else if (CSS.supports("color", token)) {
@@ -299,33 +309,49 @@ class ContigUS extends HTMLElement {
       const key = thing.replace(/[^A-Za-z0-9_-]/g, "");
       const handler = key.startsWith("--")
         ? (s, v) =>
-            v == null ? s.group.style.removeProperty(key) : s.group.style.setProperty(key, v)
-        : /^(?:(?:fill|stroke)(?:-width|-opacity)?|opacity|data-[\w-]+)$/.test(key)
-          ? (s, v) => (v == null ? s.group.removeAttribute(key) : s.group.setAttribute(key, v))
-          : /^class(from)?$/i.test(key)
-            ? (s, v) => v && s.group.classfrom.toggle(v)
-            : (s, v) => {
-                let el = s.caps[key];
-                if (v == null) return (el?.remove(), delete s.caps[key]);
-                if (!el) {
-                  el = s.caps[key] = makeTag({
-                    div: {
-                      [`data-${tagName}-${key}`]: s.id,
-                      style: `
+            v == null
+              ? s.group.style.removeProperty(key)
+              : s.group.style.setProperty(key, v)
+        : /^(?:(?:fill|stroke)(?:-width|-opacity)?|opacity|transform|data-[\w-]+)$/.test(
+              key,
+            )
+          ? (s, v) =>
+              v == null
+                ? s.group.removeAttribute(key)
+                : s.group.setAttribute(key, v)
+          : /^(?:scale|translate)$/.test(key)
+            ? (s, v) => {
+                if (v == null) return s.group.removeAttribute("transform");
+                const clean = String(v).replace(/px/gi, "");
+                s.group.setAttribute("transform", `${key}(${clean})`);
+              }
+            : /^class(from)?$/i.test(key)
+              ? (s, v) => v && s.group.classfrom.toggle(v)
+              : (s, v) => {
+                  let el = s.caps[key];
+                  if (v == null) return (el?.remove(), delete s.caps[key]);
+                  if (!el) {
+                    el = s.caps[key] = makeTag({
+                      div: {
+                        [`data-${tagName}-${key}`]: s.id,
+                        style: `
                         transform-origin:${s.x}px ${s.y}px;
                         text-align:center;
                         white-space:pre;
                         font-size:var(--${tagName}-${key}-size, inherit);
                         color:var(--${tagName}-${key}-color, inherit)`,
-                    },
-                  });
-                  s.caption.append(el);
-                }
-                el.textContent = v;
-              };
+                      },
+                    });
+                    s.caption.append(el);
+                  }
+                  el.textContent = v;
+                };
 
       if (from && typeof from === "object") {
-        const entries = typeof from[Symbol.iterator] === "function" ? from : Object.entries(from);
+        const entries =
+          typeof from[Symbol.iterator] === "function"
+            ? from
+            : Object.entries(from);
         for (const [id, v] of entries) {
           const s = this[id];
           if (s) handler(s, v);
@@ -353,7 +379,10 @@ class ContigUS extends HTMLElement {
     if (ids !== this.getAttribute("show-states")) {
       ids == null
         ? this.removeAttribute("show-states")
-        : this.setAttribute("show-states", Array.isArray(ids) ? ids.join(" ") : ids);
+        : this.setAttribute(
+            "show-states",
+            Array.isArray(ids) ? ids.join(" ") : ids,
+          );
     }
 
     this.#holder.replaceChildren(...this.#stateList.map((s) => s.group));
