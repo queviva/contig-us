@@ -1020,31 +1020,6 @@
         this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
       }
 
-      static stateAreas = new Map();
-      static baseArea = 0;
-
-      static bbox(map) {
-        this.stateAreas.clear();
-        let totalArea = 0;
-        let count = 0;
-
-        map.forEachState((s) => {
-          const { height = 0, width = 0 } = s.shape.getBBox() ?? {};
-          const area = height * width;
-
-          this.stateAreas.set(s.id, area);
-
-          if (area > 0) {
-            totalArea += area;
-            count += 1;
-          }
-
-        });
-
-        this.baseArea = Math.min(...this.stateAreas.values());
-
-      }
-
       // #region formatters
       static formatInteger = (value) => Math.round(value);
 
@@ -1403,14 +1378,12 @@
     const demo_name = document.getElementById("demo_name");
     const demo_info = document.getElementById("demo_info");
 
-    mapp.DC.group.style.transformOrigin = "8px 8px";
-
-    Stat.bbox(mapp);
-
+    /*
     mapp.addEventListener("dblclick", (_) => {
       document.body.style.setProperty("--cool-hue", RandomHue.fill);
       mapp.set("--min-scale", (s) => 0.2 + Math.random() * 0.8);
     });
+    */
 
     demo_stat.addEventListener(
       "click",

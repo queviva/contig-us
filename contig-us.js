@@ -39,9 +39,9 @@ const stateData = `
   NC,North Carolina,583,242,540 226 79 0 -7 7 12 0 -9 9 -6 0 0 8 -17 19 -7 0 -14 -19 -14 0 -3 -4 -17 0 -3 4 -13 0|
   WV,West Virginia,559,196,537 198 22 -20 4 -16 1 0 0 12 12 0 0 10 19 -6 5 5 -3 3 -5 -5 -18.5 21 0 -5 -15 20 -12 0|
   VA,Virginia,585,212,530 226 14 -14 2.5 5 12 0 15 -20 0 5 18.5 -21 5 5 3 -3 9 9 -5 5 10 10 -7 7 12 12|
-  DC,Columbia,628,220,598 180 9 9 -9 9 -9 -9|
-  MD,Maryland,650,206,576 174 52 0 0 19 18 0 -16 16 -9 -9 0 -13 -1 1 0 9 -16 0 5 -5 -14 -14 -19 6|
-  DE,Delaware,658,191,628 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0|
+  DC,Columbia,628,220,598 180 9 9 -9 9 -9 -9,600px 190px|
+  MD,Maryland,650,206,576 174 52 0 0 19 18 0 -16 16 -9 -9 0 -13 -1 1 0 9 -16 0 5 -5 -14 -14 -19 6,610px 192px|
+  DE,Delaware,658,191,628 173 a 6 6 0 0 1 12 0 l 0 14 6 6 -18 0,630px 180px|
   OH,Ohio,535,170,510 143 17 0 14 7 23 -21 0 33 -1 0 -4 16 -22 20 -27 -8|
   PA,Pennsylvania,606,149,564 129 16 -14.5 0 9 57.5 0 13.5 13.5 -12 12 11 12 -10 12 a 6 6 0 0 0 -12 0 v 1 h -64|
   NJ,New Jersey,653,172,639 149 12 -12 10 10 -5 5 6 6 0 23 -14 0 -8 -8 10 -12|
@@ -89,7 +89,7 @@ const dispatch = (obj, event, state) => {
 };
 
 class State {
-  constructor({ id, name, x, y, d }) {
+  constructor({ id, name, x, y, d, adj }) {
     this.id = id;
     this.name = name;
     this.x = x;
@@ -102,8 +102,10 @@ class State {
         [`data-${tagName}-group`]: id,
         [`data-${tagName}`]: id,
         style: `
-          transform-box: fill-box;
-          transform-origin: center;
+          xxx-transform-box: fill-box;
+          xxx-transform-origin: center;
+          transform-box: view-box;
+          transform-origin: ${ adj ? adj : `${x}px ${y}px` }
         `,
       },
     });
@@ -158,9 +160,6 @@ class State {
     this.fob.append(this.caption);
     this.group.append(this.shape, this.fob);
 
-    const { width = 0, height = 0 } = this.shape.getBBox?.() ?? {};
-    this.area = width * height;
-
   }
 
   getCaption(capName) {
@@ -185,8 +184,8 @@ class ContigUS extends HTMLElement {
 
   constructor() {
     super();
-    for (const [id, name, x, y, d] of stateData) {
-      const state = new State({ id, name, x, y, d });
+    for (const [id, name, x, y, d, adj] of stateData) {
+      const state = new State({ id, name, x, y, d, adj });
       this.#allStates.set(id, state);
       this[id] = state;
     }
@@ -262,6 +261,7 @@ class ContigUS extends HTMLElement {
     }
 
     this.append(this.#svg);
+
   }
 
   disconnectedCallback() {
