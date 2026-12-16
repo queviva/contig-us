@@ -102,10 +102,8 @@ class State {
         [`data-${tagName}-group`]: id,
         [`data-${tagName}`]: id,
         style: `
-          xxx-transform-box: fill-box;
-          xxx-transform-origin: center;
           transform-box: view-box;
-          transform-origin: ${ adj ? adj : `${x}px ${y}px` }
+          transform-origin: ${adj ? adj : `${x}px ${y}px`}
         `,
       },
     });
@@ -113,11 +111,11 @@ class State {
     this.shape = makeTag({
       path: {
         [`data-${tagName}-shape`]: id,
-        // d: `M${d}Z`, // for asbolute paths
+        //d: `M${d}Z`, // for asbolute paths
         d: `m${d}z`, // for relative paths
         style: `
-          transform-box: fill-box;
-          transform-origin: center;
+          transform-box: view-box;
+          transform-origin: ${adj ? adj : `${x}px ${y}px`}
         `,
       },
     });

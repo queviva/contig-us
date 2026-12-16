@@ -881,11 +881,11 @@
           console.log("flying over", e.detail.name);
         });
 
-        mapp.AZ.addEventListener("congit-us-enter", (_) => {
+        mapp.AZ.addEventListener("congit-us-enter", () => {
           console.log("raising arizona");
         });
 
-        mapp.NV.addEventListener("contig-us-leave", (_) => {
+        mapp.NV.addEventListener("contig-us-leave", () => {
           console.log("leaving las vegas");
         });
       </pre>
@@ -999,8 +999,8 @@
     }
 
     new RandomHue("fill", [
-      [345, 360, 3],
-      [0, 20, 3],
+      [345, 360, 2],
+      [0, 20, 2],
       [20, 45, 1],
       [270, 300, 3],
       [200, 250, 1],
@@ -1378,16 +1378,14 @@
     const demo_name = document.getElementById("demo_name");
     const demo_info = document.getElementById("demo_info");
 
-    /*
-    mapp.addEventListener("dblclick", (_) => {
+    mapp.addEventListener("dblclick", () => {
       document.body.style.setProperty("--cool-hue", RandomHue.fill);
-      mapp.set("--min-scale", (s) => 0.2 + Math.random() * 0.8);
+      // mapp.set("--min-scale", (s) => 0.2 + Math.random() * 0.8);
     });
-    */
 
     demo_stat.addEventListener(
       "click",
-      (e) => {
+      () => {
         mapp.addEventListener("contig-us-enter", (e) => {
           demo_name.textContent = e.detail.name;
           demo_info.textContent = Stat.valsList[e.detail.id];
