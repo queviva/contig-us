@@ -324,7 +324,15 @@
       </pre>
       <contig-us id="abstract" show-states="PA NJ DE DC MD WV VA OH IN KY" view-box="500 150 200 75" dc-star no-events
         no-abbreviations>
-        <pattern id="dots" fill="pat(dots, 1, #333, #eee)"></pattern>
+        <pattern id="skratch" fill="sketch(
+          fill: burlywood,
+          background: darkred,
+          stroke: none,
+          hachureAngle: -60,
+          hachureGap: 8,
+          fillWeight: 2,
+          roughness: 3.2
+        )" d="M0 0H500V500H0Z"></pattern>
       </contig-us>
       <style id="abstract_styles">
         @scope (#abstract) {
@@ -342,7 +350,7 @@
           }
 
           [data-contig-us-group]:hover {
-            fill: url(#dots);
+            fill: url(#skratch);
           }
         }
       </style>
