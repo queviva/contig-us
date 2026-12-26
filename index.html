@@ -851,7 +851,7 @@
     </div>
     <div script-id>
       inside a script, any state can be referenced by its ID,
-      [include the full-border whose ID is "US"];
+      [including the full-border whose ID is "US"];
       state objects have a few obvious properties
       and one .getCaption(capName) method
       <pre>
@@ -980,6 +980,34 @@
         mapp.set("fill", s => `hsl(300,100%,${10+40*popList[s.id]/max}%))`;
 
 
+      </pre>
+    </div>
+    <div more-props>
+      to help with likely manipulations, each state contains 
+      its, shoelace-computed, pixel-area in a <i>.area</i>
+      property 
+      and its bounding-box area in a <i>.bbox</i> property,
+      aswell as its number of electoral votes in a
+      <i>.votes</i> property
+      <pre>
+
+        // add a circle to every state representing
+        // the relative size of its electoral votes
+
+        mapp.forEachState(state => {
+          const cirk = document.createElementNS(
+            "http://www.w3.org/2000/svg", 
+            "circle"
+          );
+          for (const [key, val] of Object.entries({
+            cx: state.x,
+            cy: state.y,
+            r: state.votes,
+          })) { 
+            cirk.setAttribute(key, val);
+          }
+        });
+        
       </pre>
     </div>
   </div>
@@ -1145,6 +1173,7 @@
 
     // #region faque stats
 
+    /*
     new Stat({
       name: "bubbles",
       renderer: ({ state, stat }) => {
@@ -1165,81 +1194,7 @@
 
       }
     });
-
-    const moves = {
-      TX: "-10px 3px",
-      OK: "-8px 0px",
-      AZ: "10px 0px",
-
-      FL: "0px 5px",
-
-      MS: "-8px -4px",
-      AL: "-8px 0px",
-      TN: "-4px 0px",
-
-      MD: "5px -3px",
-      DE: "10px 0px",
-      NJ: "18px 4px",
-      PA: "10px -8px",
-      NY: "18px -12px",
-
-      VT: "25px -20px",
-      NH: "25px -25px",
-      ME: "20px -25px",
-      MA: "28px -22px",
-      CT: "33px -12px",
-      RI: "48px 0px",
-
-      MN: "-10px 0px",
-      IA: "-10px 0px",
-      MO: "-15px 0px",
-      AR: "-10px 0px",
-      LA: "-12px 0px",
-
-      WV: "5px -3px",
-      KY: "-5px 0px",
-      IL: "-15px 0px",
-      WI: "-8px 2px",
-      IN: "-8px -4px",
-
-    };
-
-    new Stat({
-      name: "electoral college",
-      comment: `
-        the most ingenius invention ever; if I told you,
-        in explicit detail, how it werked,
-        and what problem it solved, then asked you to solve
-        that problem, you would STILL not come up with the
-        electoral college
-      `,
-      renderer: ({ state, stat }) => {
-        const votes = state.votes;
-        Stat.valsList[state.id] = votes + " votes";
-        const areaRatio = mapp.NJ.area / mapp.NJ.votes;
-        const bboxRatio = mapp.NJ.bbox / mapp.NJ.votes;
-        mapp.holder.append(mapp.NJ.group, mapp.DE.group);
-
-        requestAnimationFrame(() => {
-          let scale = 1;
-          if (state.id === "NJ") {
-            scale = 1.25;
-          }
-          else if (/CT|RI|ME|NV|DE|CO|AL|GA|TN|TX|NY|WV|NJ|IL|VT|NH|MN|IN|SC|CA/.test(state.id)) {
-            scale = 2 * Math.sqrt((votes * areaRatio) / state.area);
-          } else {
-            scale = 2 * Math.sqrt((votes * bboxRatio) / state.bbox);
-          }
-          state.group.style.setProperty("--min-scale", scale);
-          if (moves[state.id]) {
-            state.group.style.setProperty("--trans-late", `
-            ${moves[state.id]}
-          `);
-          }
-        });
-        return Stat.hsl(Math.random() < 0.5 ? 10 : 40);
-      },
-    });
+    */
 
     new Stat({
       name: "home ownership",
@@ -1488,6 +1443,82 @@
       },
       units: " NshVlls/Wknd",
     });
+   
+    const moves = {
+      TX: "-10px 3px",
+      OK: "-8px 0px",
+      AZ: "10px 0px",
+
+      FL: "0px 5px",
+
+      MS: "-8px -4px",
+      AL: "-8px 0px",
+      TN: "-4px 0px",
+
+      MD: "5px -3px",
+      DE: "10px 0px",
+      NJ: "18px 4px",
+      PA: "10px -8px",
+      NY: "18px -12px",
+
+      VT: "25px -20px",
+      NH: "25px -25px",
+      ME: "20px -25px",
+      MA: "28px -22px",
+      CT: "33px -12px",
+      RI: "48px 0px",
+
+      MN: "-10px 0px",
+      IA: "-10px 0px",
+      MO: "-15px 0px",
+      AR: "-10px 0px",
+      LA: "-12px 0px",
+
+      WV: "5px -3px",
+      KY: "-5px 0px",
+      IL: "-15px 0px",
+      WI: "-8px 2px",
+      IN: "-8px -4px",
+
+    };
+
+    new Stat({
+      name: "electoral college",
+      comment: `
+        the most ingenius invention ever; if I told you,
+        in explicit detail, how it werked,
+        and what problem it solved, then asked you to solve
+        that problem, you would STILL not come up with the
+        electoral college
+      `,
+      renderer: ({ state, stat }) => {
+        const votes = state.votes;
+        Stat.valsList[state.id] = votes + " votes";
+        const areaRatio = mapp.NJ.area / mapp.NJ.votes;
+        const bboxRatio = mapp.NJ.bbox / mapp.NJ.votes;
+        mapp.holder.append(mapp.NJ.group, mapp.DE.group);
+
+        requestAnimationFrame(() => {
+          let scale = 1;
+          if (state.id === "NJ") {
+            scale = 1.25;
+          }
+          else if (/CT|RI|ME|NV|DE|CO|AL|GA|TN|TX|NY|WV|NJ|IL|VT|NH|MN|IN|SC|CA/.test(state.id)) {
+            scale = 2 * Math.sqrt((votes * areaRatio) / state.area);
+          } else {
+            scale = 2 * Math.sqrt((votes * bboxRatio) / state.bbox);
+          }
+          state.group.style.setProperty("--min-scale", scale);
+          if (moves[state.id]) {
+            state.group.style.setProperty("--trans-late", `
+            ${moves[state.id]}
+          `);
+          }
+        });
+        return Stat.hsl(Math.random() < 0.5 ? 10 : 40);
+      },
+    });
+ 
     // #endregion
 
     const mapp = document.getElementById("mapperoo");

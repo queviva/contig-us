@@ -197,7 +197,7 @@ class ContigUS extends HTMLElement {
     const { signal } = this.#controller;
 
     if (!this.hasAttribute("no-events")) {
-      this.addEventListener("click", this, { signal }); // Bubbles up to host element!
+      this.addEventListener("click", this, { signal });
       this.forEachState((state) => {
         state.group.addEventListener("pointerenter", this, { signal });
         state.group.addEventListener("pointerleave", this, { signal });
