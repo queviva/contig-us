@@ -66,6 +66,7 @@
       --trans-dur: 500ms;
       --cubic-bez: cubic-bezier(0.1, 0.6, 0.6, 2);
       --min-scale: 1;
+      --trans-late: 0px, 0px;
       -webkit-text-stroke: 0.2px #111;
 
       display: inline-block;
@@ -79,19 +80,26 @@
 
       svg {
         filter: drop-shadow(0 0 4px var(--cool-color));
+        overflow: visible;
       }
 
       foreignObject:has([data-contig-us-placement]) {
         pointer-events: none;
       }
 
+      [data-contig-us-shape] {
+        vector-effect: non-scaling-stroke;
+      }
+
       [data-contig-us-group] {
         scale: var(--min-scale);
+        translate: var(--trans-late);
         filter: none;
         transition:
           fill var(--trans-dur) ease-out,
           stroke var(--trans-dur) ease-out,
           scale var(--trans-dur) ease-in-out,
+          translate var(--trans-dur) ease-in-out,
           filter var(--trans-dur) ease-out;
 
         &:hover {
@@ -1028,6 +1036,10 @@
         this.curIndex = (this.curIndex + 1) % (this.allStats.length || 1);
       }
 
+      static hsl(value) {
+        return `hsl(var(--cool-hue),80%,${value}%)`;
+      }
+
       // #region formatters
       static formatInteger = (value) => Math.round(value);
 
@@ -1073,7 +1085,7 @@
         const val = 10 + Math.round(per * 40);
         Stat.valsList[state.id] = stat.getValue(per);
 
-        return `hsl(var(--cool-hue),80%,${val}%)`;
+        return Stat.hsl(val);
       };
 
       static renderBinary = ({ state, per, stat }) => {
@@ -1082,13 +1094,13 @@
         const val = per > 0.5 ? 10 : 40;
         Stat.valsList[state.id] = stat.getValue(per);
 
-        return `hsl(var(--cool-hue),80%,${val}%)`;
+        return Stat.hsl(val);
       };
 
       static renderResize = ({ state, per, stat }) => {
         Stat.valsList[state.id] = stat.getValue(per);
         state.group.style.setProperty("--min-scale", 0.4 + per * 0.6);
-        return `hsl(var(--cool-hue),80%,${10 + 40 * per}%)`;
+        return Stat.hsl(10 + 40 * per);
       };
 
       // #endregion
@@ -1115,7 +1127,8 @@
       }
 
       render(context) {
-        context.state.group.style.setProperty("--min-scale", 1);
+        context.state.group.style.setProperty("--min-scale", "1");
+        context.state.group.style.setProperty("--trans-late", "0px 0px");
 
         return this.renderer({
           ...context,
@@ -1131,6 +1144,102 @@
     }
 
     // #region faque stats
+
+    new Stat({
+      name: "bubbles",
+      renderer: ({ state, stat }) => {
+        const kirk = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        if (state.adj) {
+          const adj = state.adj.split(" ").map(v => parseInt(v))
+          kirk.setAttribute("cx", adj[0]);
+          kirk.setAttribute("cy", adj[1]);
+        } else {
+          kirk.setAttribute("cx", state.x);
+          kirk.setAttribute("cy", state.y);
+        }
+        kirk.setAttribute("r", (state.votes) * 1);
+        kirk.setAttribute("fill", "var(--cool-color)");
+        kirk.setAttribute("fill-opacity", "0.75");
+        state.group.append(kirk, state.fob);
+        // return "blue";
+
+      }
+    });
+
+    const moves = {
+      TX: "-10px 3px",
+      OK: "-8px 0px",
+      AZ: "10px 0px",
+
+      FL: "0px 5px",
+
+      MS: "-8px -4px",
+      AL: "-8px 0px",
+      TN: "-4px 0px",
+
+      MD: "5px -3px",
+      DE: "10px 0px",
+      NJ: "18px 4px",
+      PA: "10px -8px",
+      NY: "18px -12px",
+
+      VT: "25px -20px",
+      NH: "25px -25px",
+      ME: "20px -25px",
+      MA: "28px -22px",
+      CT: "33px -12px",
+      RI: "48px 0px",
+
+      MN: "-10px 0px",
+      IA: "-10px 0px",
+      MO: "-15px 0px",
+      AR: "-10px 0px",
+      LA: "-12px 0px",
+
+      WV: "5px -3px",
+      KY: "-5px 0px",
+      IL: "-15px 0px",
+      WI: "-8px 2px",
+      IN: "-8px -4px",
+
+    };
+
+    new Stat({
+      name: "electoral college",
+      comment: `
+        the most ingenius invention ever; if I told you,
+        in explicit detail, how it werked,
+        and what problem it solved, then asked you to solve
+        that problem, you would STILL not come up with the
+        electoral college
+      `,
+      renderer: ({ state, stat }) => {
+        const votes = state.votes;
+        Stat.valsList[state.id] = votes + " votes";
+        const areaRatio = mapp.NJ.area / mapp.NJ.votes;
+        const bboxRatio = mapp.NJ.bbox / mapp.NJ.votes;
+        mapp.holder.append(mapp.NJ.group, mapp.DE.group);
+
+        requestAnimationFrame(() => {
+          let scale = 1;
+          if (state.id === "NJ") {
+            scale = 1.25;
+          }
+          else if (/CT|RI|ME|NV|DE|CO|AL|GA|TN|TX|NY|WV|NJ|IL|VT|NH|MN|IN|SC|CA/.test(state.id)) {
+            scale = 2 * Math.sqrt((votes * areaRatio) / state.area);
+          } else {
+            scale = 2 * Math.sqrt((votes * bboxRatio) / state.bbox);
+          }
+          state.group.style.setProperty("--min-scale", scale);
+          if (moves[state.id]) {
+            state.group.style.setProperty("--trans-late", `
+            ${moves[state.id]}
+          `);
+          }
+        });
+        return Stat.hsl(Math.random() < 0.5 ? 10 : 40);
+      },
+    });
 
     new Stat({
       name: "home ownership",
@@ -1160,7 +1269,7 @@
       min: 0,
       max: 6,
       units: " lushious pumpkins",
-      formatter: (value) => Math.round(value),
+      formatter: Stat.formatInteger,
       renderer: Stat.renderResize,
     });
 
